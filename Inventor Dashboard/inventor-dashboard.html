@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>לוח הממציא</title>
+<meta name="description" content="ניהול רעיונות והמצאות">
+<style>
+/* ===== RESET & BASE ===== */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f0f14;
+  --surface:#18181f;
+  --surface2:#1f1f28;
+  --surface3:#26262f;
+  --border:rgba(255,255,255,0.07);
+  --border2:rgba(255,255,255,0.13);
+  --text:#e8e6dd;
+  --text2:#9a9890;
+  --text3:#5c5b56;
+  --accent:#c8912a;
+  --accent-light:#e8b040;
+  --accent-dim:rgba(200,145,42,0.15);
+  --green:#2a9e6e;
+  --green-dim:rgba(42,158,110,0.15);
+  --red:#c0392b;
+  --red-dim:rgba(192,57,43,0.15);
+  --blue:#2a6ea8;
+  --blue-dim:rgba(42,110,168,0.15);
+  --purple:#7c4daa;
+  --radius:10px;
+  --radius-sm:6px;
+  --sidebar:220px;
+  --font:'Segoe UI',system-ui,-apple-system,sans-serif;
+}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;display:flex;overflow:hidden}
+button{font-family:var(--font);cursor:pointer}
+input,textarea,select{font-family:var(--font)}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:3px}
+
+/* ===== SIDEBAR ===== */
+#sidebar{
+  width:var(--sidebar);
+  min-width:var(--sidebar);
+  background:var(--surface);
+  border-left:1px solid var(--border);
+  display:flex;
+  flex-direction:column;
+  height:100vh;
+  overflow:hidden;
+  position:relative;
+  z-index:10;
+}
+.logo{
+  padding:20px 16px 12px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  border-bottom:1px solid var(--border);
+}
+.logo-icon{
+  width:32px;height:32px;
+  background:var(--accent);
+  border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;flex-shrink:0;
+}
+.logo-text{font-size:14px;font-weight:600;color:var(--text);line-height:1.2}
+.logo-sub{font-size:10px;color:var(--text3);margin-top:1px}
+nav{padding:12px 8px;flex:1;overflow-y:auto}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 10px;border-radius:var(--radius-sm);
+  font-size:13px;color:var(--text2);cursor:pointer;
+  border:none;background:none;width:100%;text-align:right;
+  transition:all 0.15s;margin-bottom:2px;
+}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:var(--accent-dim);color:var(--accent-light);font-weight:500}
+.nav-icon{font-size:15px;flex-shrink:0;width:20px;text-align:center}
+.nav-badge{
+  margin-right:auto;font-size:10px;
+  background:var(--accent);color:#000;
+  padding:1px 6px;border-radius:20px;font-weight:600;
+}
+.nav-section{
+  font-size:10px;color:var(--text3);padding:10px 10px 4px;
+  text-transform:uppercase;letter-spacing:0.8px;
+}
+.sidebar-footer{
+  padding:12px 8px;border-top:1px solid var(--border);
+}
+.tag-cloud{padding:0 8px 12px}
+.tag-cloud-title{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px;padding:0 2px}
+.tag-pill{
+  display:inline-block;font-size:11px;padding:3px 8px;
+  border-radius:20px;background:var(--surface3);color:var(--text2);
+  margin:2px;cursor:pointer;border:none;
+}
+.tag-pill:hover{background:var(--accent-dim);color:var(--accent-light)}
+
+/* ===== MAIN ===== */
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+#topbar{
+  display:flex;align-items:center;gap:10px;
+  padding:12px 20px;
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+.view-title{font-size:16px;font-weight:600;color:var(--text);flex-shrink:0}
+.search-wrap{flex:1;position:relative;max-width:400px}
+.search-wrap input{
+  width:100%;padding:7px 14px 7px 36px;
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:20px;font-size:13px;color:var(--text);
+}
+.search-wrap input::placeholder{color:var(--text3)}
+.search-wrap input:focus{outline:none;border-color:var(--accent)}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:13px;pointer-events:none}
+.topbar-actions{display:flex;gap:8px;margin-right:auto}
+.btn{
+  padding:7px 14px;border-radius:var(--radius-sm);
+  font-size:13px;border:1px solid var(--border2);
+  background:var(--surface2);color:var(--text);cursor:pointer;
+  display:flex;align-items:center;gap:6px;transition:all 0.15s;
+}
+.btn:hover{background:var(--surface3)}
+.btn-primary{background:var(--accent);color:#000;border-color:var(--accent);font-weight:600}
+.btn-primary:hover{background:var(--accent-light);border-color:var(--accent-light)}
+.btn-sm{padding:5px 10px;font-size:12px}
+
+#content{flex:1;overflow-y:auto;padding:20px}
+
+/* ===== METRICS ===== */
+.metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:20px}
+.metric{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:14px 16px;
+}
+.metric .m-label{font-size:11px;color:var(--text3);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px}
+.metric .m-val{font-size:26px;font-weight:700;color:var(--text);line-height:1}
+.metric .m-sub{font-size:11px;color:var(--text3);margin-top:4px}
+.metric.accent{border-color:var(--accent);background:var(--accent-dim)}
+.metric.accent .m-val{color:var(--accent-light)}
+
+/* ===== PROJECT CARDS ===== */
+.projects-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.project-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);overflow:hidden;transition:border-color 0.2s;
+}
+.project-card:hover{border-color:var(--border2)}
+.card-header{padding:14px 16px;cursor:pointer;display:flex;gap:12px;align-items:flex-start}
+.card-color-strip{width:3px;border-radius:2px;flex-shrink:0;margin-top:3px;min-height:40px}
+.card-info{flex:1;min-width:0}
+.card-name{font-size:14px;font-weight:600;color:var(--text);margin-bottom:3px}
+.card-desc{font-size:12px;color:var(--text2);line-height:1.5;margin-bottom:8px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.status-badge{font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500}
+.tag-badge{font-size:10px;padding:2px 7px;border-radius:20px;background:var(--surface3);color:var(--text2)}
+.card-chevron{color:var(--text3);font-size:11px;margin-top:2px;transition:transform 0.2s;flex-shrink:0}
+.card-chevron.open{transform:rotate(180deg)}
+
+.progress-row{padding:0 16px 12px;display:flex;align-items:center;gap:10px}
+.prog-bar{flex:1;height:3px;background:var(--surface3);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;border-radius:2px;transition:width 0.4s}
+.prog-pct{font-size:11px;color:var(--text3);min-width:28px;text-align:left}
+
+.card-body{border-top:1px solid var(--border);padding:14px 16px;display:none}
+.card-body.open{display:block}
+
+.stages-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.stages-title{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px}
+.stage-item{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border)}
+.stage-item:last-of-type{border-bottom:none}
+.stage-check{
+  width:18px;height:18px;border-radius:50%;
+  border:1.5px solid var(--border2);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;flex-shrink:0;background:var(--surface2);
+  transition:all 0.15s;
+}
+.stage-check.done{background:var(--green);border-color:var(--green);color:#fff}
+.stage-name{flex:1;font-size:13px;color:var(--text)}
+.stage-name.done{color:var(--text3);text-decoration:line-through}
+.stage-date{font-size:11px;color:var(--text3)}
+
+.add-stage-row{display:flex;gap:6px;margin-top:10px}
+.add-stage-row input{
+  flex:1;font-size:13px;padding:6px 10px;
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:var(--radius-sm);color:var(--text);
+}
+.add-stage-row input:focus{outline:none;border-color:var(--accent)}
+.add-stage-row input::placeholder{color:var(--text3)}
+
+.notes-area{margin-top:12px}
+.notes-area textarea{
+  width:100%;font-size:13px;padding:8px 10px;
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:var(--radius-sm);color:var(--text);
+  resize:vertical;min-height:65px;line-height:1.5;
+}
+.notes-area textarea:focus{outline:none;border-color:var(--accent)}
+.notes-area textarea::placeholder{color:var(--text3)}
+
+.links-area{margin-top:10px}
+.links-title{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px}
+.link-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:12px;padding:3px 8px;border-radius:20px;
+  background:var(--blue-dim);color:#5aaeff;margin:2px;cursor:pointer;
+}
+.link-badge:hover{background:rgba(90,174,255,0.25)}
+
+.card-footer{
+  display:flex;gap:6px;margin-top:12px;
+  padding-top:12px;border-top:1px solid var(--border);
+  flex-wrap:wrap;
+}
+.card-footer button{
+  font-size:11px;padding:4px 10px;
+  border-radius:var(--radius-sm);border:1px solid var(--border2);
+  background:none;color:var(--text2);cursor:pointer;
+}
+.card-footer button:hover{background:var(--surface2);color:var(--text)}
+.card-footer button.danger:hover{background:var(--red-dim);color:#ff6b6b;border-color:rgba(192,57,43,0.4)}
+
+/* ===== STATUS COLORS ===== */
+.s-idea{background:rgba(124,77,170,0.2);color:#c084fc}
+.s-wip{background:rgba(200,145,42,0.2);color:#e8b040}
+.s-test{background:rgba(42,158,110,0.2);color:#4ade80}
+.s-done{background:rgba(42,110,168,0.2);color:#60b3ff}
+.s-pause{background:rgba(120,120,120,0.15);color:#888}
+.strip-idea{background:#7c4daa}
+.strip-wip{background:#c8912a}
+.strip-test{background:#2a9e6e}
+.strip-done{background:#2a6ea8}
+.strip-pause{background:#555}
+
+/* ===== KANBAN ===== */
+.kanban{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px}
+.kanban-col{
+  min-width:260px;flex-shrink:0;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:12px;
+}
+.kanban-col-title{
+  font-size:12px;font-weight:600;text-transform:uppercase;
+  letter-spacing:0.5px;margin-bottom:12px;display:flex;
+  align-items:center;gap:6px;
+}
+.k-count{font-size:11px;padding:1px 6px;border-radius:20px;background:var(--surface3);color:var(--text2)}
+.kanban-card{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:10px;margin-bottom:8px;cursor:pointer;
+}
+.kanban-card:hover{border-color:var(--border2)}
+.kanban-card .kc-name{font-size:13px;font-weight:500;margin-bottom:4px}
+.kanban-card .kc-prog{height:3px;background:var(--surface3);border-radius:2px;overflow:hidden;margin-top:6px}
+.kanban-card .kc-prog-fill{height:100%;border-radius:2px}
+
+/* ===== CAPTURES ===== */
+.capture-big{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:20px;margin-bottom:16px;
+}
+.capture-big textarea{
+  width:100%;font-size:18px;background:none;border:none;
+  color:var(--text);resize:none;min-height:100px;line-height:1.6;
+}
+.capture-big textarea:focus{outline:none}
+.capture-big textarea::placeholder{color:var(--text3)}
+.capture-meta{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.capture-meta select{
+  font-size:12px;padding:4px 8px;background:var(--surface2);
+  border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);
+}
+.capture-items{display:flex;flex-direction:column;gap:8px}
+.capture-item{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:12px 14px;
+  display:flex;gap:10px;align-items:flex-start;
+}
+.cap-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex-shrink:0;margin-top:6px}
+.cap-text{flex:1;font-size:13px;color:var(--text);line-height:1.5}
+.cap-meta{font-size:11px;color:var(--text3);margin-top:4px;display:flex;gap:8px;align-items:center}
+.cap-link{font-size:11px;color:#5aaeff;cursor:pointer}
+.cap-actions{display:flex;gap:4px}
+.cap-btn{
+  font-size:11px;padding:2px 8px;border-radius:20px;
+  border:1px solid var(--border2);background:none;color:var(--text2);cursor:pointer;
+}
+.cap-btn:hover{background:var(--surface2)}
+.cap-btn.danger:hover{background:var(--red-dim);color:#ff6b6b}
+
+/* ===== TIMELINE ===== */
+.timeline{padding:4px 0}
+.timeline-group{margin-bottom:20px}
+.timeline-date{font-size:12px;color:var(--text3);font-weight:600;
+  text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;
+  padding-right:28px}
+.tl-item{
+  display:flex;gap:14px;align-items:flex-start;
+  padding:8px 0;border-bottom:1px solid var(--border);
+}
+.tl-item:last-child{border-bottom:none}
+.tl-dot{
+  width:8px;height:8px;border-radius:50%;flex-shrink:0;
+  margin-top:5px;
+}
+.tl-content{flex:1}
+.tl-text{font-size:13px;color:var(--text);line-height:1.4}
+.tl-meta{font-size:11px;color:var(--text3);margin-top:3px}
+
+/* ===== SEARCH RESULTS ===== */
+.search-result{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:8px;cursor:pointer;
+}
+.search-result:hover{border-color:var(--border2)}
+.sr-name{font-size:14px;font-weight:500;color:var(--text);margin-bottom:4px}
+.sr-snippet{font-size:12px;color:var(--text2);line-height:1.5}
+.sr-type{font-size:10px;color:var(--text3);margin-top:4px}
+mark{background:rgba(200,145,42,0.3);color:var(--accent-light);border-radius:2px;padding:0 1px}
+
+/* ===== MODALS ===== */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,0.6);
+  display:flex;align-items:center;justify-content:center;z-index:100;
+  display:none;
+}
+.modal-overlay.open{display:flex}
+.modal{
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:12px;padding:24px;width:100%;max-width:480px;
+  direction:rtl;max-height:90vh;overflow-y:auto;
+}
+.modal h2{font-size:16px;font-weight:600;color:var(--text);margin-bottom:18px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;color:var(--text2);margin-bottom:5px}
+.field input,.field textarea,.field select{
+  width:100%;font-size:13px;padding:8px 10px;
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:var(--radius-sm);color:var(--text);
+}
+.field input:focus,.field textarea:focus{outline:none;border-color:var(--accent)}
+.field textarea{resize:vertical;min-height:80px}
+.field select{cursor:pointer}
+.tags-input-wrap{display:flex;flex-wrap:wrap;gap:6px;
+  padding:8px;background:var(--surface2);border:1px solid var(--border);
+  border-radius:var(--radius-sm);min-height:40px}
+.tags-input-wrap .tag-x{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:12px;padding:2px 8px;border-radius:20px;
+  background:var(--accent-dim);color:var(--accent-light);
+}
+.tags-input-wrap .tag-x button{background:none;border:none;color:var(--accent-light);cursor:pointer;padding:0;font-size:13px;line-height:1}
+.tags-input-wrap input{
+  border:none;background:none;font-size:12px;color:var(--text);
+  padding:0;flex:1;min-width:80px;
+}
+.tags-input-wrap input:focus{outline:none}
+.modal-btns{display:flex;gap:8px;margin-top:18px}
+.empty-state{
+  text-align:center;padding:60px 20px;
+  color:var(--text3);font-size:14px;
+}
+.empty-state .empty-icon{font-size:48px;margin-bottom:12px;opacity:0.4}
+.empty-state p{margin-bottom:16px}
+
+/* ===== FILTERS ===== */
+.filters{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+.filter-btn{
+  font-size:12px;padding:5px 12px;border-radius:20px;
+  border:1px solid var(--border);background:none;
+  color:var(--text2);cursor:pointer;transition:all 0.15s;
+}
+.filter-btn:hover{border-color:var(--border2);color:var(--text)}
+.filter-btn.active{background:var(--accent-dim);border-color:var(--accent);color:var(--accent-light)}
+.view-toggle{margin-right:auto;display:flex;gap:4px}
+.vt-btn{font-size:14px;padding:5px 8px;border-radius:var(--radius-sm);
+  border:1px solid var(--border);background:none;color:var(--text3);cursor:pointer}
+.vt-btn.active{background:var(--surface2);color:var(--text);border-color:var(--border2)}
+
+/* ===== RECENT ACTIVITY ===== */
+.dashboard-grid{display:grid;grid-template-columns:1fr 300px;gap:16px}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.panel-title{font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:14px}
+.activity-item{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--border)}
+.activity-item:last-child{border-bottom:none}
+.act-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.act-text{font-size:13px;color:var(--text);flex:1;line-height:1.4}
+.act-time{font-size:11px;color:var(--text3)}
+
+.quick-ideas{margin-top:0}
+.qi-item{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border)}
+.qi-item:last-child{border-bottom:none}
+.qi-text{flex:1;font-size:13px;color:var(--text)}
+.qi-link{font-size:11px;color:#5aaeff;cursor:pointer;white-space:nowrap}
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.fade-in{animation:fadeIn 0.25s ease}
+
+/* ===== TOAST ===== */
+#toast{
+  position:fixed;bottom:20px;right:20px;
+  background:var(--surface3);border:1px solid var(--border2);
+  color:var(--text);font-size:13px;padding:10px 16px;
+  border-radius:var(--radius-sm);z-index:999;
+  transform:translateY(20px);opacity:0;
+  transition:all 0.25s;pointer-events:none;
+}
+#toast.show{transform:none;opacity:1}
+
+/* ===== EXPORT/IMPORT ===== */
+.settings-section{margin-bottom:24px}
+.settings-section h3{font-size:14px;font-weight:600;margin-bottom:12px;color:var(--text)}
+.setting-row{display:flex;align-items:center;justify-content:space-between;
+  padding:12px 0;border-bottom:1px solid var(--border)}
+.setting-row:last-child{border-bottom:none}
+.setting-label{font-size:13px;color:var(--text)}
+.setting-desc{font-size:11px;color:var(--text3);margin-top:2px}
+
+/* ===== GRAPH PREVIEW ===== */
+.graph-container{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:20px;min-height:300px;
+  display:flex;align-items:center;justify-content:center;
+}
+#graph-canvas{width:100%;height:340px;cursor:grab}
+#graph-canvas:active{cursor:grabbing}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div class="logo">
+    <div class="logo-icon">💡</div>
+    <div>
+      <div class="logo-text">לוח הממציא</div>
+      <div class="logo-sub">workspace אישי</div>
+    </div>
+  </div>
+  <nav>
+    <button class="nav-item active" onclick="navigate('dashboard')">
+      <span class="nav-icon">🏠</span> לוח ראשי
+    </button>
+    <button class="nav-item" onclick="navigate('projects')">
+      <span class="nav-icon">📁</span> פרוייקטים
+      <span class="nav-badge" id="badge-projects">0</span>
+    </button>
+    <button class="nav-item" onclick="navigate('capture')">
+      <span class="nav-icon">⚡</span> לכידה מהירה
+      <span class="nav-badge" id="badge-captures">0</span>
+    </button>
+    <div class="nav-section">תצוגות</div>
+    <button class="nav-item" onclick="navigate('kanban')">
+      <span class="nav-icon">🗂</span> לוח קנבן
+    </button>
+    <button class="nav-item" onclick="navigate('timeline')">
+      <span class="nav-icon">📅</span> ציר זמן
+    </button>
+    <button class="nav-item" onclick="navigate('connections')">
+      <span class="nav-icon">🔗</span> גרף קשרים
+    </button>
+    <div class="nav-section">נוסף</div>
+    <button class="nav-item" onclick="navigate('archive')">
+      <span class="nav-icon">📦</span> ארכיון
+    </button>
+    <button class="nav-item" onclick="navigate('settings')">
+      <span class="nav-icon">⚙️</span> הגדרות
+    </button>
+  </nav>
+  <div class="tag-cloud" id="tag-cloud" style="display:none">
+    <div class="tag-cloud-title">תגיות</div>
+    <div id="tag-cloud-items"></div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+  <div id="topbar">
+    <div class="view-title" id="view-title">לוח ראשי</div>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" placeholder="חיפוש בכל הפרוייקטים והרעיונות..." id="search-input" oninput="handleSearch(this.value)">
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-primary" onclick="openProjectModal()">+ פרוייקט חדש</button>
+      <button class="btn btn-sm" onclick="exportData()">📤 ייצוא</button>
+    </div>
+  </div>
+  <div id="content"></div>
+</div>
+
+<!-- ADD PROJECT MODAL -->
+<div class="modal-overlay" id="project-modal" onclick="if(event.target===this)closeProjectModal()">
+  <div class="modal">
+    <h2 id="modal-title">פרוייקט חדש</h2>
+    <div class="field">
+      <label>שם הפרוייקט *</label>
+      <input id="f-name" placeholder="שם ברור ותמציתי...">
+    </div>
+    <div class="field">
+      <label>תיאור / הרעיון המרכזי</label>
+      <textarea id="f-desc" placeholder="מה הבעיה שזה פותר? מה החדשנות?"></textarea>
+    </div>
+    <div class="field">
+      <label>סטטוס</label>
+      <select id="f-status">
+        <option value="idea">💡 רעיון — בשלב הרעיון</option>
+        <option value="wip">⚙️ בעבודה — בפיתוח פעיל</option>
+        <option value="test">🔬 בבדיקה — בשלב הבדיקות</option>
+        <option value="pause">⏸ מושהה — נדחה לעת עתה</option>
+        <option value="done">✅ הושלם — הגיע לידי ביטוי</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>תגיות (Enter להוספה)</label>
+      <div class="tags-input-wrap" id="tags-input-wrap" onclick="document.getElementById('tags-input').focus()">
+        <input id="tags-input" placeholder="הוסף תגית..." onkeydown="handleTagInput(event)">
+      </div>
+    </div>
+    <div class="field">
+      <label>קישור לפרוייקט אחר</label>
+      <select id="f-link">
+        <option value="">— ללא קישור —</option>
+      </select>
+    </div>
+    <div class="modal-btns">
+      <button class="btn btn-primary" onclick="saveProject()">שמור</button>
+      <button class="btn" onclick="closeProjectModal()">ביטול</button>
+      <button class="btn btn-sm danger" id="delete-project-btn" onclick="deleteCurrentProject()" style="margin-right:auto;display:none;color:#ff6b6b">מחק פרוייקט</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ===== STATE =====
+const STORAGE_KEY = 'inventor-app-v2';
+let state = {
+  projects: [],
+  captures: [],
+  tags: [],
+  history: [],
+  settings: {}
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) state = JSON.parse(raw);
+    else seedSampleData();
+  } catch(e) { seedSampleData(); }
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function seedSampleData() {
+  const now = Date.now();
+  state = {
+    projects: [
+      {
+        id:'p1', name:'מנוע חשמלי חסכוני',
+        desc:'מנוע לרכב חשמלי עם צריכת אנרגיה מופחתת ב-30% לעומת המתחרים. מבוסס על מגנטים נדיר-ארץ בסידור חדשני.',
+        status:'wip', archived:false, tags:['אנרגיה','רכב','מגנטים'],
+        notes:'לבדוק שיתוף פעולה עם אוניברסיטת תל אביב. ייתכן שיש רלוונטיות לפטנט EP2024112.',
+        links:[], createdAt:now-30*86400000, updatedAt:now-2*86400000,
+        stages:[
+          {id:'s1',name:'מחקר שוק ומתחרים',done:true,date:'ינואר 2025'},
+          {id:'s2',name:'אב-טיפוס ראשון',done:true,date:'מרץ 2025'},
+          {id:'s3',name:'בדיקות ביצועים',done:false,date:''},
+          {id:'s4',name:'רישום פטנט',done:false,date:''}
+        ]
+      },
+      {
+        id:'p2', name:'אפליקציה לניהול זמן חכמה',
+        desc:'AI שלומד את דפוסי העבודה שלך ומציע תכנון יומי אופטימלי. מתממשק עם גוגל קלנדר.',
+        status:'idea', archived:false, tags:['AI','פרודוקטיביות'],
+        notes:'לבדוק אינטגרציה עם API של גוגל.',
+        links:[], createdAt:now-15*86400000, updatedAt:now-5*86400000,
+        stages:[
+          {id:'s1',name:'הגדרת דרישות',done:false,date:''},
+          {id:'s2',name:'עיצוב UI/UX',done:false,date:''},
+          {id:'s3',name:'פיתוח MVP',done:false,date:''}
+        ]
+      },
+      {
+        id:'p3', name:'מסנן מים ביתי',
+        desc:'מסנן מים ביתי בעלות ייצור נמוכה ב-90% מהפתרונות הקיימים. משתמש בפחם פעיל ממוחזר.',
+        status:'done', archived:true, tags:['מים','סביבה','ייצור'],
+        notes:'הוגש לפטנט בהצלחה. מכירה ל-AquaTech בינואר 2025.',
+        links:[], createdAt:now-365*86400000, updatedAt:now-60*86400000,
+        stages:[
+          {id:'s1',name:'מחקר חומרים',done:true,date:'מרץ 2024'},
+          {id:'s2',name:'אב-טיפוס',done:true,date:'יוני 2024'},
+          {id:'s3',name:'בדיקות מעבדה',done:true,date:'ספטמבר 2024'},
+          {id:'s4',name:'רישום פטנט',done:true,date:'ינואר 2025'}
+        ]
+      }
+    ],
+    captures: [
+      {id:'c1',text:'מה אם המנוע החשמלי ישתמש בעיקרון של מנוע לינארי? אולי יוריד את הרעידות.',tags:['אנרגיה'],projectId:'p1',createdAt:now-1*86400000},
+      {id:'c2',text:'ראיתי מחקר על גרפן כחומר מסנן — רלוונטי לפרוייקט המים הבא?',tags:['חומרים'],projectId:'',createdAt:now-3*86400000},
+      {id:'c3',text:'רעיון: אפליקציה שמנתחת דפוסי שינה ומחברת לפרודוקטיביות',tags:['AI','בריאות'],projectId:'p2',createdAt:now-5*86400000}
+    ],
+    tags: ['אנרגיה','רכב','מגנטים','AI','פרודוקטיביות','מים','סביבה','ייצור','חומרים','בריאות'],
+    history: [
+      {action:'project_created',text:'נוצר פרוייקט: מנוע חשמלי חסכוני',color:'#c8912a',ts:now-30*86400000},
+      {action:'stage_done',text:'הושלם שלב: מחקר שוק ומתחרים',color:'#2a9e6e',ts:now-20*86400000},
+      {action:'stage_done',text:'הושלם שלב: אב-טיפוס ראשון',color:'#2a9e6e',ts:now-10*86400000},
+      {action:'capture_added',text:'נוסף רעיון חדש לפרוייקט מנוע',color:'#7c4daa',ts:now-1*86400000}
+    ],
+    settings: {}
+  };
+  saveState();
+}
+
+// ===== NAVIGATION =====
+let currentView = 'dashboard';
+let expanded = {};
+let editingProjectId = null;
+let currentTags = [];
+let activeFilter = 'all';
+let projectsViewMode = 'grid';
+let searchQuery = '';
+
+const viewTitles = {
+  dashboard:'לוח ראשי', projects:'פרוייקטים',
+  capture:'לכידה מהירה', kanban:'לוח קנבן',
+  timeline:'ציר זמן', connections:'גרף קשרים',
+  archive:'ארכיון', settings:'הגדרות'
+};
+
+function navigate(view) {
+  currentView = view;
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  event && event.target && event.target.classList.add('active');
+  document.getElementById('view-title').textContent = viewTitles[view] || view;
+  document.getElementById('search-input').value = '';
+  searchQuery = '';
+  renderView();
+  updateBadges();
+}
+
+function renderView() {
+  const c = document.getElementById('content');
+  c.innerHTML = '';
+  c.classList.add('fade-in');
+  setTimeout(()=>c.classList.remove('fade-in'),300);
+  switch(currentView) {
+    case 'dashboard': renderDashboard(); break;
+    case 'projects': renderProjects(); break;
+    case 'capture': renderCapture(); break;
+    case 'kanban': renderKanban(); break;
+    case 'timeline': renderTimeline(); break;
+    case 'connections': renderConnections(); break;
+    case 'archive': renderArchive(); break;
+    case 'settings': renderSettings(); break;
+  }
+  renderTagCloud();
+}
+
+function updateBadges() {
+  const active = state.projects.filter(p=>!p.archived).length;
+  document.getElementById('badge-projects').textContent = active;
+  document.getElementById('badge-captures').textContent = state.captures.length;
+}
+
+// ===== DASHBOARD =====
+function renderDashboard() {
+  const projects = state.projects;
+  const active = projects.filter(p=>!p.archived);
+  const wip = active.filter(p=>p.status==='wip'||p.status==='test').length;
+  const ideas = active.filter(p=>p.status==='idea').length;
+  const done = projects.filter(p=>p.status==='done').length;
+  const totalStages = active.reduce((a,p)=>a+p.stages.length,0);
+  const doneStages = active.reduce((a,p)=>a+p.stages.filter(s=>s.done).length,0);
+
+  const recentProjects = [...active].sort((a,b)=>b.updatedAt-a.updatedAt).slice(0,3);
+  const recentCaptures = [...state.captures].sort((a,b)=>b.createdAt-a.createdAt).slice(0,5);
+  const recentHistory = [...state.history].sort((a,b)=>b.ts-a.ts).slice(0,8);
+
+  document.getElementById('content').innerHTML = `
+    <div class="metrics">
+      <div class="metric accent">
+        <div class="m-label">פרוייקטים פעילים</div>
+        <div class="m-val">${active.length}</div>
+        <div class="m-sub">${done} הושלמו</div>
+      </div>
+      <div class="metric">
+        <div class="m-label">בעבודה פעילה</div>
+        <div class="m-val">${wip}</div>
+        <div class="m-sub">כולל בדיקות</div>
+      </div>
+      <div class="metric">
+        <div class="m-label">רעיונות</div>
+        <div class="m-val">${ideas}</div>
+        <div class="m-sub">ממתינים לפיתוח</div>
+      </div>
+      <div class="metric">
+        <div class="m-label">שלבים שהושלמו</div>
+        <div class="m-val">${doneStages}</div>
+        <div class="m-sub">מתוך ${totalStages} סה"כ</div>
+      </div>
+      <div class="metric">
+        <div class="m-label">רעיונות שנלכדו</div>
+        <div class="m-val">${state.captures.length}</div>
+        <div class="m-sub">בבנק הרעיונות</div>
+      </div>
+    </div>
+    <div class="dashboard-grid">
+      <div>
+        <div class="panel" style="margin-bottom:12px">
+          <div class="panel-title">פרוייקטים אחרונים שעודכנו</div>
+          ${recentProjects.map(p=>`
+            <div class="card-header" style="padding:10px 0;cursor:pointer;border-bottom:1px solid var(--border);display:flex;gap:10px;align-items:center" onclick="navigate('projects')">
+              <div class="card-color-strip strip-${p.status}" style="min-height:20px;margin-top:0"></div>
+              <div style="flex:1">
+                <div style="font-size:13px;font-weight:500">${esc(p.name)}</div>
+                <div style="font-size:11px;color:var(--text3)">${formatDate(p.updatedAt)}</div>
+              </div>
+              <div class="status-badge s-${p.status}" style="font-size:10px;padding:2px 6px;border-radius:20px">${statusLabel(p.status)}</div>
+              <div style="font-size:12px;color:var(--text3)">${pct(p)}%</div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="panel">
+          <div class="panel-title">בנק רעיונות אחרון</div>
+          ${recentCaptures.length ? recentCaptures.map(c=>`
+            <div class="qi-item">
+              <div class="cap-dot"></div>
+              <div class="qi-text">${esc(c.text).substring(0,80)}${c.text.length>80?'...':''}</div>
+              <div class="act-time">${formatDate(c.createdAt)}</div>
+            </div>
+          `).join('') : '<div style="color:var(--text3);font-size:13px">אין רעיונות עדיין — לכוד את הרעיון הראשון שלך!</div>'}
+        </div>
+      </div>
+      <div>
+        <div class="panel">
+          <div class="panel-title">פעילות אחרונה</div>
+          ${recentHistory.map(h=>`
+            <div class="activity-item">
+              <div class="act-dot" style="background:${h.color}"></div>
+              <div style="flex:1">
+                <div class="act-text">${esc(h.text)}</div>
+                <div class="act-time">${formatDate(h.ts)}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ===== PROJECTS =====
+function renderProjects(archived=false) {
+  let projects = state.projects.filter(p=>p.archived===archived);
+  if(activeFilter!=='all') projects = projects.filter(p=>p.status===activeFilter);
+  if(searchQuery) projects = projects.filter(p=>
+    p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    p.desc.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    p.tags.some(t=>t.includes(searchQuery))
+  );
+
+  const c = document.getElementById('content');
+  c.innerHTML = `
+    <div class="filters">
+      ${['all','idea','wip','test','pause','done'].map(f=>`
+        <button class="filter-btn ${activeFilter===f?'active':''}" onclick="setFilter('${f}')">${filterLabel(f)}</button>
+      `).join('')}
+      <div class="view-toggle" style="margin-right:auto">
+        <button class="vt-btn ${projectsViewMode==='grid'?'active':''}" onclick="setViewMode('grid')">⊞</button>
+        <button class="vt-btn ${projectsViewMode==='list'?'active':''}" onclick="setViewMode('list')">☰</button>
+      </div>
+    </div>
+    <div id="projects-container"></div>
+  `;
+  renderProjectCards(projects);
+}
+
+function renderProjectCards(projects) {
+  const cont = document.getElementById('projects-container');
+  if(!projects.length) {
+    cont.innerHTML = `<div class="empty-state"><div class="empty-icon">💡</div><p>אין פרוייקטים כאן עדיין</p><button class="btn btn-primary" onclick="openProjectModal()">+ פרוייקט חדש</button></div>`;
+    return;
+  }
+  const cls = projectsViewMode==='grid' ? 'projects-grid' : '';
+  cont.innerHTML = `<div class="${cls}">${projects.map(p=>projectCard(p)).join('')}</div>`;
+}
+
+function projectCard(p) {
+  const pc = pct(p);
+  const isOpen = expanded[p.id];
+  const linkedProjects = p.links.map(id=>state.projects.find(x=>x.id===id)).filter(Boolean);
+  return `
+    <div class="project-card" id="card-${p.id}">
+      <div class="card-header" onclick="toggleCard('${p.id}')">
+        <div class="card-color-strip strip-${p.status}"></div>
+        <div class="card-info">
+          <div class="card-name">${esc(p.name)}</div>
+          <div class="card-desc">${esc(p.desc)}</div>
+          <div class="card-meta">
+            <span class="status-badge s-${p.status}">${statusLabel(p.status)}</span>
+            ${p.tags.map(t=>`<span class="tag-badge">${esc(t)}</span>`).join('')}
+          </div>
+        </div>
+        <span class="card-chevron ${isOpen?'open':''}">▾</span>
+      </div>
+      ${p.stages.length?`
+      <div class="progress-row">
+        <div class="prog-bar"><div class="prog-fill" style="width:${pc}%;background:${pc===100?'#2a9e6e':'#c8912a'}"></div></div>
+        <span class="prog-pct">${pc}%</span>
+        <span style="font-size:11px;color:var(--text3)">${p.stages.filter(s=>s.done).length}/${p.stages.length} שלבים</span>
+      </div>`:''
+      }
+      <div class="card-body ${isOpen?'open':''}" id="body-${p.id}">
+        <div class="stages-header">
+          <span class="stages-title">שלבים</span>
+          <span style="font-size:11px;color:var(--text3)">${formatDate(p.updatedAt)}</span>
+        </div>
+        ${p.stages.map(s=>`
+          <div class="stage-item">
+            <div class="stage-check ${s.done?'done':''}" onclick="toggleStage('${p.id}','${s.id}')">${s.done?'✓':''}</div>
+            <span class="stage-name ${s.done?'done':''}">${esc(s.name)}</span>
+            ${s.date?`<span class="stage-date">${esc(s.date)}</span>`:''}
+            <button onclick="removeStage('${p.id}','${s.id}')" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:14px;padding:0 4px">×</button>
+          </div>
+        `).join('')}
+        <div class="add-stage-row">
+          <input id="si-${p.id}" placeholder="הוסף שלב חדש..." onkeydown="if(event.key==='Enter')addStage('${p.id}')">
+          <button class="btn btn-sm" onclick="addStage('${p.id}')">+ הוסף</button>
+        </div>
+        ${linkedProjects.length?`
+        <div class="links-area">
+          <div class="links-title">קשור לפרוייקטים</div>
+          ${linkedProjects.map(lp=>`<span class="link-badge" onclick="focusProject('${lp.id}')">🔗 ${esc(lp.name)}</span>`).join('')}
+        </div>`:''}
+        <div class="notes-area">
+          <textarea placeholder="הערות, מחשבות, קישורים..." onchange="saveNotes('${p.id}',this.value)">${esc(p.notes)}</textarea>
+        </div>
+        <div class="card-footer">
+          <button onclick="openProjectModal('${p.id}')">✏️ ערוך</button>
+          ${p.status!=='done'?`<button onclick="cycleStatus('${p.id}')">🔄 שנה סטטוס</button>`:''}
+          ${!p.archived?`<button onclick="archiveProject('${p.id}')">📦 ארכיון</button>`:`<button onclick="unarchiveProject('${p.id}')">↩️ שחזר</button>`}
+          <button onclick="captureForProject('${p.id}')">⚡ רעיון לפרוייקט</button>
+          <button class="danger" onclick="deleteProject('${p.id}')">🗑 מחק</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function toggleCard(id) { expanded[id]=!expanded[id]; renderView(); }
+
+function focusProject(id) {
+  activeFilter='all'; currentView='projects';
+  expanded[id]=true;
+  document.querySelectorAll('.nav-item').forEach((el,i)=>el.classList.toggle('active',i===1));
+  renderView();
+  setTimeout(()=>{
+    const el=document.getElementById('card-'+id);
+    if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+  },100);
+}
+
+// ===== KANBAN =====
+function renderKanban() {
+  const statuses = [
+    {key:'idea',label:'💡 רעיון',color:'#7c4daa'},
+    {key:'wip',label:'⚙️ בעבודה',color:'#c8912a'},
+    {key:'test',label:'🔬 בבדיקה',color:'#2a9e6e'},
+    {key:'pause',label:'⏸ מושהה',color:'#555'},
+    {key:'done',label:'✅ הושלם',color:'#2a6ea8'},
+  ];
+  const active = state.projects.filter(p=>!p.archived);
+  const c = document.getElementById('content');
+  c.innerHTML = `<div class="kanban">${statuses.map(st=>{
+    const cols = active.filter(p=>p.status===st.key);
+    return `<div class="kanban-col">
+      <div class="kanban-col-title" style="color:${st.color}">${st.label} <span class="k-count">${cols.length}</span></div>
+      ${cols.map(p=>`
+        <div class="kanban-card" onclick="focusProject('${p.id}')">
+          <div class="kc-name">${esc(p.name)}</div>
+          <div style="font-size:11px;color:var(--text3)">${p.tags.slice(0,2).map(t=>`#${t}`).join(' ')}</div>
+          ${p.stages.length?`<div class="kc-prog"><div class="kc-prog-fill" style="width:${pct(p)}%;background:${st.color}"></div></div>`:''}
+        </div>
+      `).join('')}
+      <button class="btn btn-sm" style="width:100%;justify-content:center;margin-top:8px" onclick="openProjectModalWithStatus('${st.key}')">+ הוסף</button>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+// ===== CAPTURE =====
+function renderCapture() {
+  const sorted = [...state.captures].sort((a,b)=>b.createdAt-a.createdAt);
+  const c = document.getElementById('content');
+  c.innerHTML = `
+    <div class="capture-big">
+      <textarea id="capture-text" placeholder="לכוד רעיון, תובנה, שאלה — כל מה שעולה בראש עכשיו..." rows="4"></textarea>
+      <div class="capture-meta">
+        <select id="capture-project">
+          <option value="">— לא קשור לפרוייקט —</option>
+          ${state.projects.filter(p=>!p.archived).map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}
+        </select>
+        <button class="btn btn-primary" onclick="addCapture()">⚡ לכוד (Enter)</button>
+      </div>
+    </div>
+    <div style="font-size:12px;color:var(--text3);margin-bottom:10px">${sorted.length} רעיונות שמורים</div>
+    <div class="capture-items">${sorted.map(c=>captureItem(c)).join('')}</div>
+  `;
+  document.getElementById('capture-text').focus();
+  document.getElementById('capture-text').addEventListener('keydown',e=>{
+    if(e.key==='Enter'&&e.ctrlKey){addCapture();}
+  });
+}
+
+function captureItem(c) {
+  const project = c.projectId ? state.projects.find(p=>p.id===c.projectId) : null;
+  return `
+    <div class="capture-item">
+      <div class="cap-dot"></div>
+      <div style="flex:1">
+        <div class="cap-text">${esc(c.text)}</div>
+        <div class="cap-meta">
+          <span>${formatDate(c.createdAt)}</span>
+          ${project?`<span class="cap-link" onclick="focusProject('${project.id}')">${esc(project.name)}</span>`:''}
+          ${c.tags.map(t=>`<span class="tag-badge">${esc(t)}</span>`).join('')}
+        </div>
+      </div>
+      <div class="cap-actions">
+        <button class="cap-btn" onclick="convertToProject('${c.id}')">→ פרוייקט</button>
+        <button class="cap-btn danger" onclick="deleteCapture('${c.id}')">×</button>
+      </div>
+    </div>
+  `;
+}
+
+function addCapture() {
+  const text = document.getElementById('capture-text').value.trim();
+  if(!text) return;
+  const projectId = document.getElementById('capture-project').value;
+  const c = {
+    id:'c'+Date.now(), text, tags:[], projectId,
+    createdAt:Date.now()
+  };
+  state.captures.unshift(c);
+  addHistory('capture_added',`נלכד רעיון: "${text.substring(0,40)}"...`,'#7c4daa');
+  saveState();
+  showToast('רעיון נשמר!');
+  renderView();
+}
+
+function deleteCapture(id) {
+  state.captures = state.captures.filter(c=>c.id!==id);
+  saveState(); renderView();
+}
+
+function convertToProject(captureId) {
+  const cap = state.captures.find(c=>c.id===captureId);
+  if(!cap) return;
+  openProjectModal();
+  setTimeout(()=>{
+    document.getElementById('f-name').value = cap.text.substring(0,50);
+    document.getElementById('f-desc').value = cap.text;
+  },100);
+}
+
+function captureForProject(projectId) {
+  navigate('capture');
+  setTimeout(()=>{
+    const sel = document.getElementById('capture-project');
+    if(sel) sel.value = projectId;
+    document.getElementById('capture-text').focus();
+  },100);
+}
+
+// ===== TIMELINE =====
+function renderTimeline() {
+  const all = [
+    ...state.history.map(h=>({...h,type:'history'})),
+    ...state.captures.map(c=>({text:`נלכד: ${c.text.substring(0,60)}`,color:'#7c4daa',ts:c.createdAt,type:'capture'}))
+  ].sort((a,b)=>b.ts-a.ts);
+
+  const groups = {};
+  all.forEach(item=>{
+    const d = new Date(item.ts);
+    const key = d.toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    if(!groups[key]) groups[key]=[];
+    groups[key].push(item);
+  });
+
+  const c = document.getElementById('content');
+  c.innerHTML = Object.keys(groups).length ? Object.entries(groups).map(([date,items])=>`
+    <div class="timeline-group">
+      <div class="timeline-date">${date}</div>
+      ${items.map(item=>`
+        <div class="tl-item">
+          <div class="tl-dot" style="background:${item.color}"></div>
+          <div class="tl-content">
+            <div class="tl-text">${esc(item.text)}</div>
+            <div class="tl-meta">${new Date(item.ts).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}</div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `).join('') : '<div class="empty-state"><div class="empty-icon">📅</div><p>אין פעילות עדיין</p></div>';
+}
+
+// ===== CONNECTIONS GRAPH =====
+function renderConnections() {
+  document.getElementById('content').innerHTML = `
+    <div style="margin-bottom:12px;font-size:13px;color:var(--text2)">גרף קשרים בין פרוייקטים על פי תגיות משותפות</div>
+    <div class="graph-container">
+      <canvas id="graph-canvas"></canvas>
+    </div>
+  `;
+  setTimeout(drawGraph,50);
+}
+
+function drawGraph() {
+  const canvas = document.getElementById('graph-canvas');
+  if(!canvas) return;
+  const parent = canvas.parentElement;
+  canvas.width = parent.clientWidth - 40;
+  canvas.height = 340;
+  const ctx = canvas.getContext('2d');
+  const projects = state.projects.filter(p=>!p.archived);
+  if(!projects.length){ctx.fillStyle='#888';ctx.font='14px sans-serif';ctx.fillText('אין פרוייקטים',canvas.width/2-40,canvas.height/2);return;}
+
+  const nodes = projects.map((p,i)=>{
+    const angle = (i/projects.length)*Math.PI*2 - Math.PI/2;
+    const r = Math.min(canvas.width,canvas.height)*0.3;
+    return {
+      id:p.id, name:p.name, status:p.status, tags:p.tags,
+      x: canvas.width/2 + r*Math.cos(angle),
+      y: canvas.height/2 + r*Math.sin(angle)
+    };
+  });
+
+  const statusColors = {idea:'#7c4daa',wip:'#c8912a',test:'#2a9e6e',done:'#2a6ea8',pause:'#555'};
+
+  // draw edges for shared tags
+  ctx.lineWidth = 1;
+  for(let i=0;i<nodes.length;i++){
+    for(let j=i+1;j<nodes.length;j++){
+      const shared = nodes[i].tags.filter(t=>nodes[j].tags.includes(t));
+      if(shared.length>0){
+        ctx.strokeStyle = 'rgba(200,145,42,0.25)';
+        ctx.beginPath();
+        ctx.moveTo(nodes[i].x,nodes[i].y);
+        ctx.lineTo(nodes[j].x,nodes[j].y);
+        ctx.stroke();
+        const mx=(nodes[i].x+nodes[j].x)/2, my=(nodes[i].y+nodes[j].y)/2;
+        ctx.fillStyle='rgba(200,145,42,0.6)';
+        ctx.font='9px sans-serif';
+        ctx.textAlign='center';
+        ctx.fillText(shared.join(', '),mx,my-4);
+      }
+    }
+  }
+
+  // draw linked edges
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = 'rgba(90,174,255,0.4)';
+  for(const p of state.projects.filter(pr=>!pr.archived)){
+    const from = nodes.find(n=>n.id===p.id);
+    for(const lid of p.links){
+      const to = nodes.find(n=>n.id===lid);
+      if(from&&to){ctx.beginPath();ctx.moveTo(from.x,from.y);ctx.lineTo(to.x,to.y);ctx.stroke();}
+    }
+  }
+
+  // draw nodes
+  nodes.forEach(n=>{
+    const col = statusColors[n.status]||'#888';
+    ctx.beginPath();
+    ctx.arc(n.x,n.y,22,0,Math.PI*2);
+    ctx.fillStyle=col+'33';
+    ctx.fill();
+    ctx.strokeStyle=col;
+    ctx.lineWidth=2;
+    ctx.stroke();
+    ctx.fillStyle='#e8e6dd';
+    ctx.font='bold 11px sans-serif';
+    ctx.textAlign='center';
+    const maxLen=14;
+    const label=n.name.length>maxLen?n.name.substring(0,maxLen)+'…':n.name;
+    ctx.fillText(label,n.x,n.y+4);
+  });
+}
+
+// ===== ARCHIVE =====
+function renderArchive() {
+  const archived = state.projects.filter(p=>p.archived);
+  const c = document.getElementById('content');
+  if(!archived.length){
+    c.innerHTML='<div class="empty-state"><div class="empty-icon">📦</div><p>הארכיון ריק</p></div>';
+    return;
+  }
+  c.innerHTML=`<div class="projects-grid">${archived.map(p=>projectCard(p)).join('')}</div>`;
+}
+
+// ===== SEARCH =====
+function handleSearch(q) {
+  searchQuery = q;
+  if(!q){renderView();return;}
+  const results = [
+    ...state.projects.map(p=>({type:'project',id:p.id,name:p.name,snippet:p.desc,obj:p})),
+    ...state.captures.map(c=>({type:'capture',id:c.id,name:c.text.substring(0,60),snippet:c.text,obj:c}))
+  ].filter(r=>
+    r.name.toLowerCase().includes(q.toLowerCase()) ||
+    r.snippet.toLowerCase().includes(q.toLowerCase()) ||
+    (r.obj.tags||[]).some(t=>t.includes(q))
+  );
+
+  const hi = s=>(s||'').replace(new RegExp(q,'gi'),m=>`<mark>${m}</mark>`);
+  const c = document.getElementById('content');
+  c.innerHTML = results.length ? `
+    <div style="color:var(--text3);font-size:13px;margin-bottom:12px">${results.length} תוצאות עבור "${esc(q)}"</div>
+    ${results.map(r=>`
+      <div class="search-result" onclick="${r.type==='project'?`focusProject('${r.id}')`:`navigate('capture')`}">
+        <div class="sr-name">${hi(esc(r.name))}</div>
+        <div class="sr-snippet">${hi(esc(r.snippet||''))}</div>
+        <div class="sr-type">${r.type==='project'?'📁 פרוייקט':'⚡ רעיון שנלכד'}</div>
+      </div>
+    `).join('')}
+  ` : `<div class="empty-state"><div class="empty-icon">🔍</div><p>אין תוצאות עבור "${esc(q)}"</p></div>`;
+}
+
+// ===== SETTINGS =====
+function renderSettings() {
+  document.getElementById('content').innerHTML = `
+    <div style="max-width:520px">
+      <div class="panel" style="margin-bottom:16px">
+        <div class="panel-title">נתונים ויצוא</div>
+        <div class="setting-row">
+          <div><div class="setting-label">ייצוא נתונים (JSON)</div><div class="setting-desc">שמור גיבוי מלא של כל הפרוייקטים והרעיונות</div></div>
+          <button class="btn" onclick="exportData()">📤 ייצוא</button>
+        </div>
+        <div class="setting-row">
+          <div><div class="setting-label">ייבוא נתונים</div><div class="setting-desc">טען גיבוי קודם (יחליף נתונים קיימים)</div></div>
+          <label class="btn" style="cursor:pointer">📥 ייבוא<input type="file" accept=".json" onchange="importData(event)" style="display:none"></label>
+        </div>
+        <div class="setting-row">
+          <div><div class="setting-label">אפס נתונים</div><div class="setting-desc">מחק הכל והתחל מחדש</div></div>
+          <button class="btn" onclick="resetData()" style="color:#ff6b6b;border-color:rgba(255,107,107,0.3)">🗑 איפוס</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">על האפליקציה</div>
+        <div class="setting-row">
+          <div><div class="setting-label">גרסה</div><div class="setting-desc">לוח הממציא v2.0</div></div>
+        </div>
+        <div class="setting-row">
+          <div><div class="setting-label">נתונים מאוחסנים</div><div class="setting-desc">${state.projects.length} פרוייקטים · ${state.captures.length} רעיונות</div></div>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">📌 טיפ להתקנה כ-Desktop App</div>
+            <div class="setting-desc" style="line-height:1.6">
+              ב-Chrome: לחץ על הכוכב בשורת הכתובת → "התקן אפליקציה"<br>
+              ב-Edge: ··· → Apps → Install this site as an app<br>
+              או שמור קובץ HTML זה ופתח אותו תמיד מאותו מיקום
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ===== PROJECT CRUD =====
+function openProjectModal(id) {
+  editingProjectId = id || null;
+  currentTags = [];
+  document.getElementById('modal-title').textContent = id ? 'עריכת פרוייקט' : 'פרוייקט חדש';
+  document.getElementById('delete-project-btn').style.display = id ? 'block' : 'none';
+
+  const sel = document.getElementById('f-link');
+  sel.innerHTML = '<option value="">— ללא קישור —</option>' +
+    state.projects.filter(p=>!p.archived&&p.id!==id).map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
+
+  if(id) {
+    const p = state.projects.find(x=>x.id===id);
+    document.getElementById('f-name').value = p.name;
+    document.getElementById('f-desc').value = p.desc;
+    document.getElementById('f-status').value = p.status;
+    currentTags = [...p.tags];
+  } else {
+    document.getElementById('f-name').value = '';
+    document.getElementById('f-desc').value = '';
+    document.getElementById('f-status').value = 'idea';
+    currentTags = [];
+  }
+  renderTagsInput();
+  document.getElementById('project-modal').classList.add('open');
+  document.getElementById('f-name').focus();
+}
+
+function openProjectModalWithStatus(status) {
+  openProjectModal();
+  document.getElementById('f-status').value = status;
+}
+
+function closeProjectModal() {
+  document.getElementById('project-modal').classList.remove('open');
+  editingProjectId = null;
+  currentTags = [];
+}
+
+function saveProject() {
+  const name = document.getElementById('f-name').value.trim();
+  if(!name){showToast('שם הפרוייקט הוא שדה חובה');return;}
+  const status = document.getElementById('f-status').value;
+  const desc = document.getElementById('f-desc').value.trim();
+  const linkVal = document.getElementById('f-link').value;
+
+  if(editingProjectId) {
+    const p = state.projects.find(x=>x.id===editingProjectId);
+    p.name=name; p.desc=desc; p.status=status; p.tags=[...currentTags];
+    p.updatedAt=Date.now();
+    if(linkVal && !p.links.includes(linkVal)) p.links.push(linkVal);
+    addHistory('project_updated',`עודכן: ${name}`,'#2a6ea8');
+    showToast('הפרוייקט עודכן!');
+  } else {
+    const p = {
+      id:'p'+Date.now(), name, desc, status, tags:[...currentTags],
+      notes:'', links:linkVal?[linkVal]:[], archived:false,
+      stages:[], createdAt:Date.now(), updatedAt:Date.now()
+    };
+    state.projects.unshift(p);
+    addHistory('project_created',`נוצר פרוייקט: ${name}`,'#c8912a');
+    showToast('פרוייקט נוצר!');
+  }
+
+  // update global tags
+  currentTags.forEach(t=>{if(!state.tags.includes(t))state.tags.push(t);});
+  saveState();
+  closeProjectModal();
+  renderView();
+}
+
+function deleteProject(id) {
+  if(!confirm('למחוק פרוייקט זה לצמיתות?')) return;
+  state.projects = state.projects.filter(p=>p.id!==id);
+  saveState(); renderView();
+  showToast('פרוייקט נמחק');
+}
+
+function deleteCurrentProject() {
+  if(editingProjectId) { closeProjectModal(); deleteProject(editingProjectId); }
+}
+
+function archiveProject(id) {
+  const p = state.projects.find(x=>x.id===id);
+  p.archived=true; expanded[id]=false;
+  addHistory('project_archived',`הועבר לארכיון: ${p.name}`,'#555');
+  saveState(); renderView(); showToast('הועבר לארכיון');
+}
+
+function unarchiveProject(id) {
+  const p = state.projects.find(x=>x.id===id);
+  p.archived=false; saveState(); renderView(); showToast('שוחזר');
+}
+
+const STATUS_CYCLE = ['idea','wip','test','pause','done'];
+function cycleStatus(id) {
+  const p = state.projects.find(x=>x.id===id);
+  const i = STATUS_CYCLE.indexOf(p.status);
+  p.status = STATUS_CYCLE[(i+1)%STATUS_CYCLE.length];
+  p.updatedAt=Date.now();
+  addHistory('status_changed',`${p.name}: סטטוס → ${statusLabel(p.status)}`,'#2a6ea8');
+  saveState(); renderView();
+}
+
+// ===== STAGES =====
+function toggleStage(pid,sid) {
+  const p = state.projects.find(x=>x.id===pid);
+  const s = p.stages.find(x=>x.id===sid);
+  s.done=!s.done;
+  if(s.done&&!s.date) s.date=new Date().toLocaleDateString('he-IL',{month:'long',year:'numeric'});
+  p.updatedAt=Date.now();
+  if(s.done) addHistory('stage_done',`הושלם: ${s.name} (${p.name})`,'#2a9e6e');
+  saveState(); renderView(); expanded[pid]=true;
+}
+
+function addStage(pid) {
+  const inp = document.getElementById('si-'+pid);
+  const val = inp ? inp.value.trim() : '';
+  if(!val) return;
+  const p = state.projects.find(x=>x.id===pid);
+  p.stages.push({id:'s'+Date.now(),name:val,done:false,date:''});
+  p.updatedAt=Date.now();
+  saveState(); renderView(); expanded[pid]=true;
+}
+
+function removeStage(pid,sid) {
+  const p = state.projects.find(x=>x.id===pid);
+  p.stages = p.stages.filter(s=>s.id!==sid);
+  p.updatedAt=Date.now();
+  saveState(); renderView(); expanded[pid]=true;
+}
+
+function saveNotes(pid,val) {
+  const p = state.projects.find(x=>x.id===pid);
+  p.notes=val; p.updatedAt=Date.now(); saveState();
+}
+
+// ===== TAGS =====
+function renderTagsInput() {
+  const wrap = document.getElementById('tags-input-wrap');
+  wrap.innerHTML = currentTags.map(t=>`
+    <span class="tag-x">${esc(t)}<button onclick="removeTag('${esc(t)}')" tabindex="-1">×</button></span>
+  `).join('') + `<input id="tags-input" placeholder="${currentTags.length?'':'הוסף תגית...'}" onkeydown="handleTagInput(event)">`;
+  document.getElementById('tags-input').focus();
+}
+
+function handleTagInput(e) {
+  if(e.key==='Enter'||e.key===','){
+    e.preventDefault();
+    const val = e.target.value.trim().replace(',','');
+    if(val&&!currentTags.includes(val)){
+      currentTags.push(val);
+      if(!state.tags.includes(val)) state.tags.push(val);
+      renderTagsInput();
+    }
+    e.target.value='';
+  }
+}
+
+function removeTag(t) { currentTags=currentTags.filter(x=>x!==t); renderTagsInput(); }
+
+function renderTagCloud() {
+  const cloud = document.getElementById('tag-cloud-items');
+  const allTags = state.tags.slice(0,15);
+  if(allTags.length) {
+    document.getElementById('tag-cloud').style.display='block';
+    cloud.innerHTML = allTags.map(t=>`<button class="tag-pill" onclick="searchTag('${esc(t)}')">#${esc(t)}</button>`).join('');
+  }
+}
+
+function searchTag(tag) {
+  searchQuery=tag;
+  document.getElementById('search-input').value=tag;
+  handleSearch(tag);
+}
+
+// ===== FILTERS =====
+function setFilter(f) { activeFilter=f; renderView(); }
+function setViewMode(m) { projectsViewMode=m; renderView(); }
+
+function filterLabel(f) {
+  return {all:'הכל',idea:'💡 רעיונות',wip:'⚙️ בעבודה',test:'🔬 בדיקה',pause:'⏸ מושהה',done:'✅ הושלמו'}[f]||f;
+}
+
+// ===== EXPORT / IMPORT =====
+function exportData() {
+  const json = JSON.stringify(state, null, 2);
+  const blob = new Blob([json],{type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href=url; a.download=`inventor-backup-${new Date().toISOString().split('T')[0]}.json`;
+  a.click(); URL.revokeObjectURL(url);
+  showToast('קובץ גיבוי יוצא בהצלחה');
+}
+
+function importData(e) {
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev=>{
+    try {
+      const data = JSON.parse(ev.target.result);
+      if(!confirm('ייבוא יחליף את כל הנתונים הקיימים. להמשיך?')) return;
+      state = data; saveState(); renderView(); showToast('הנתונים יובאו בהצלחה');
+    } catch(err){ showToast('שגיאה בקריאת הקובץ'); }
+  };
+  reader.readAsText(file);
+}
+
+function resetData() {
+  if(!confirm('למחוק את כל הנתונים ולהתחיל מחדש?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  seedSampleData(); renderView(); showToast('הנתונים אופסו');
+}
+
+// ===== UTILITIES =====
+function pct(p) {
+  if(!p.stages.length) return 0;
+  return Math.round(p.stages.filter(s=>s.done).length/p.stages.length*100);
+}
+
+function statusLabel(s) {
+  return {idea:'💡 רעיון',wip:'⚙️ בעבודה',test:'🔬 בבדיקה',done:'✅ הושלם',pause:'⏸ מושהה'}[s]||s;
+}
+
+function formatDate(ts) {
+  if(!ts) return '';
+  const d=new Date(ts), now=new Date();
+  const diff=Math.floor((now-d)/86400000);
+  if(diff===0)return 'היום';
+  if(diff===1)return 'אתמול';
+  if(diff<7)return `לפני ${diff} ימים`;
+  return d.toLocaleDateString('he-IL',{day:'numeric',month:'short'});
+}
+
+function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+function addHistory(action,text,color) {
+  state.history.push({action,text,color,ts:Date.now()});
+  if(state.history.length>100) state.history=state.history.slice(-100);
+}
+
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ===== KEYBOARD SHORTCUTS =====
+document.addEventListener('keydown', e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.target.tagName==='SELECT') return;
+  if(e.key==='n'&&!e.ctrlKey&&!e.metaKey){openProjectModal();}
+  if(e.key==='e'&&!e.ctrlKey&&!e.metaKey){navigate('capture');}
+  if((e.ctrlKey||e.metaKey)&&e.key==='k'){document.getElementById('search-input').focus();e.preventDefault();}
+});
+
+// ===== INIT =====
+loadState();
+renderView();
+updateBadges();
+</script>
+</body>
+</html>
