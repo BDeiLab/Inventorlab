@@ -1,44 +1,130 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl">
+<html lang="he" dir="rtl" data-theme="dark">
 <head>
 <meta charset="UTF-8">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('qlist-theme')||'dark');}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>QList — לוח מוח</title>
 <meta name="description" content="QList — ניהול רעיונות והמצאות | Dei Group Tech">
 <style>
 /* ===== RESET & BASE ===== */
 *{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --bg:#0f0f14;
-  --surface:#18181f;
-  --surface2:#1f1f28;
-  --surface3:#26262f;
-  --border:rgba(255,255,255,0.07);
-  --border2:rgba(255,255,255,0.13);
-  --text:#e8e6dd;
-  --text2:#9a9890;
-  --text3:#5c5b56;
-  --accent:#c8912a;
-  --accent-light:#e8b040;
-  --accent-dim:rgba(200,145,42,0.15);
-  --green:#2a9e6e;
-  --green-dim:rgba(42,158,110,0.15);
-  --red:#c0392b;
-  --red-dim:rgba(192,57,43,0.15);
-  --blue:#2a6ea8;
-  --blue-dim:rgba(42,110,168,0.15);
-  --purple:#7c4daa;
-  --radius:10px;
-  --radius-sm:6px;
-  --sidebar:220px;
+
+/* ===== THEME TOKENS — DARK (default) ===== */
+:root,:root[data-theme="dark"]{
+  --bg:#0b0d12;
+  --bg-grad:
+    radial-gradient(1200px 820px at 88% -12%, rgba(212,154,46,0.16), transparent 60%),
+    radial-gradient(1050px 720px at -12% 112%, rgba(42,110,168,0.16), transparent 60%),
+    radial-gradient(900px 640px at 50% 50%, rgba(124,77,170,0.08), transparent 72%),
+    linear-gradient(160deg,#0a0c11 0%,#0f131c 48%,#0b0d13 100%);
+  --surface:rgba(26,28,38,0.58);
+  --surface2:rgba(42,45,60,0.50);
+  --surface3:rgba(60,64,82,0.55);
+  --solid:#15171f;
+  --border:rgba(255,255,255,0.09);
+  --border2:rgba(255,255,255,0.17);
+  --glass-hi:rgba(255,255,255,0.07);
+  --text:#ece6d9;
+  --text2:#a7a497;
+  --text3:#6c6a61;
+  --accent:#d49a2e;
+  --accent-light:#f1bf57;
+  --accent-dim:rgba(212,154,46,0.16);
+  --green:#2fae79;
+  --green-dim:rgba(47,174,121,0.16);
+  --red:#d24435;
+  --red-dim:rgba(210,68,53,0.16);
+  --blue:#2f7cba;
+  --blue-dim:rgba(47,124,186,0.16);
+  --blue-text:#6cb6ff;
+  --purple:#8a5bbe;
+  --shadow:0 10px 34px rgba(0,0,0,0.46);
+  --shadow-sm:0 4px 16px rgba(0,0,0,0.32);
+  --overlay:rgba(5,6,10,0.62);
+  --blur:18px;
+  --radius:14px;
+  --radius-sm:10px;
+  --sidebar:230px;
   --font:'Segoe UI',system-ui,-apple-system,sans-serif;
 }
-body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;display:flex;overflow:hidden}
+
+/* ===== THEME TOKENS — LIGHT ===== */
+:root[data-theme="light"]{
+  --bg:#eef1f6;
+  --bg-grad:
+    radial-gradient(1200px 820px at 88% -12%, rgba(240,189,84,0.42), transparent 58%),
+    radial-gradient(1050px 720px at -12% 112%, rgba(120,170,235,0.38), transparent 58%),
+    radial-gradient(900px 640px at 50% 50%, rgba(190,150,235,0.20), transparent 70%),
+    linear-gradient(160deg,#f6f2ea 0%,#eef2f8 48%,#f4f0e9 100%);
+  --surface:rgba(255,255,255,0.66);
+  --surface2:rgba(255,255,255,0.52);
+  --surface3:rgba(24,32,58,0.07);
+  --solid:#ffffff;
+  --border:rgba(28,34,54,0.10);
+  --border2:rgba(28,34,54,0.18);
+  --glass-hi:rgba(255,255,255,0.65);
+  --text:#262219;
+  --text2:#5f5a4f;
+  --text3:#928d80;
+  --accent:#b6791a;
+  --accent-light:#94600f;
+  --accent-dim:rgba(182,121,26,0.14);
+  --green:#1f8a5c;
+  --green-dim:rgba(31,138,92,0.14);
+  --red:#c0392b;
+  --red-dim:rgba(192,57,43,0.12);
+  --blue:#2766a0;
+  --blue-dim:rgba(39,102,160,0.13);
+  --blue-text:#1f6fb8;
+  --purple:#6f43a8;
+  --shadow:0 12px 36px rgba(60,66,92,0.14);
+  --shadow-sm:0 5px 18px rgba(60,66,92,0.10);
+  --overlay:rgba(40,44,62,0.34);
+  --glass-hi:rgba(255,255,255,0.75);
+}
+
+html{background:var(--bg)}
+body{
+  font-family:var(--font);
+  background:var(--bg-grad) fixed;
+  color:var(--text);
+  min-height:100vh;display:flex;overflow:hidden;
+  transition:color 0.3s;
+}
+/* drifting glow layer for glass depth */
+body::before{
+  content:'';position:fixed;inset:-20%;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(440px 440px at 20% 25%, var(--accent-dim), transparent 70%),
+    radial-gradient(520px 520px at 80% 70%, rgba(47,124,186,0.10), transparent 70%);
+  filter:blur(30px);opacity:0.9;
+  animation:drift 26s ease-in-out infinite alternate;
+}
+@keyframes drift{
+  0%{transform:translate3d(0,0,0) scale(1)}
+  50%{transform:translate3d(3%,-2%,0) scale(1.08)}
+  100%{transform:translate3d(-3%,2%,0) scale(1.04)}
+}
 button{font-family:var(--font);cursor:pointer}
 input,textarea,select{font-family:var(--font)}
-::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar{width:7px;height:7px}
 ::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:3px}
+::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:4px;border:1px solid var(--border)}
+::-webkit-scrollbar-thumb:hover{background:var(--border2)}
+
+/* ===== GLASS SURFACES ===== */
+#sidebar,#topbar,.metric,.panel,.project-card,.kanban-col,.modal,
+.capture-big,.capture-item,.search-result,.graph-container,#toast{
+  backdrop-filter:blur(var(--blur)) saturate(150%);
+  -webkit-backdrop-filter:blur(var(--blur)) saturate(150%);
+  box-shadow:var(--shadow-sm), inset 0 1px 0 var(--glass-hi);
+}
+
+/* ===== ICONS ===== */
+.ic{width:1em;height:1em;display:inline-block;vertical-align:-0.14em;flex-shrink:0;
+  stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ic .fl{fill:currentColor;stroke:none}
 
 /* ===== SIDEBAR ===== */
 #sidebar{
@@ -61,14 +147,16 @@ input,textarea,select{font-family:var(--font)}
   border-bottom:1px solid var(--border);
 }
 .logo-icon{
-  width:32px;height:32px;
-  background:var(--accent);
-  border-radius:8px;
+  width:38px;height:38px;
+  background:linear-gradient(145deg,var(--accent-light),var(--accent));
+  border-radius:11px;
   display:flex;align-items:center;justify-content:center;
-  font-size:16px;flex-shrink:0;
+  font-size:21px;flex-shrink:0;color:#241803;
+  box-shadow:0 6px 18px rgba(212,154,46,0.40),inset 0 1px 0 rgba(255,255,255,0.45);
 }
-.logo-text{font-size:14px;font-weight:600;color:var(--text);line-height:1.2}
-.logo-sub{font-size:10px;color:var(--text3);margin-top:1px}
+.logo-icon .ic{stroke-width:1.9}
+.logo-text{font-size:15px;font-weight:700;color:var(--text);line-height:1.2;letter-spacing:0.3px}
+.logo-sub{font-size:10px;color:var(--text3);margin-top:2px}
 nav{padding:12px 8px;flex:1;overflow-y:auto}
 .nav-item{
   display:flex;align-items:center;gap:10px;
@@ -78,8 +166,14 @@ nav{padding:12px 8px;flex:1;overflow-y:auto}
   transition:all 0.15s;margin-bottom:2px;
 }
 .nav-item:hover{background:var(--surface2);color:var(--text)}
-.nav-item.active{background:var(--accent-dim);color:var(--accent-light);font-weight:500}
-.nav-icon{font-size:15px;flex-shrink:0;width:20px;text-align:center}
+.nav-item.active{
+  background:linear-gradient(90deg,var(--accent-dim),transparent);
+  color:var(--accent-light);font-weight:600;
+  box-shadow:inset 2px 0 0 var(--accent);
+}
+.nav-item:hover .nav-icon{color:var(--text)}
+.nav-item.active .nav-icon{color:var(--accent-light)}
+.nav-icon{font-size:18px;flex-shrink:0;width:22px;display:flex;align-items:center;justify-content:center;color:var(--text2)}
 .nav-badge{
   margin-right:auto;font-size:10px;
   background:var(--accent);color:#000;
@@ -125,12 +219,21 @@ nav{padding:12px 8px;flex:1;overflow-y:auto}
   padding:7px 14px;border-radius:var(--radius-sm);
   font-size:13px;border:1px solid var(--border2);
   background:var(--surface2);color:var(--text);cursor:pointer;
-  display:flex;align-items:center;gap:6px;transition:all 0.15s;
+  display:flex;align-items:center;gap:6px;transition:all 0.18s;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
 }
-.btn:hover{background:var(--surface3)}
-.btn-primary{background:var(--accent);color:#000;border-color:var(--accent);font-weight:600}
-.btn-primary:hover{background:var(--accent-light);border-color:var(--accent-light)}
+.btn:hover{background:var(--surface3);transform:translateY(-1px)}
+.btn .ic{font-size:15px}
+.btn-primary{
+  background:linear-gradient(145deg,var(--accent-light),var(--accent));
+  color:#231703;border-color:transparent;font-weight:700;
+  box-shadow:0 5px 16px rgba(212,154,46,0.35),inset 0 1px 0 rgba(255,255,255,0.4);
+}
+.btn-primary:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.btn-primary .ic{color:#231703}
 .btn-sm{padding:5px 10px;font-size:12px}
+.btn-icon{padding:7px;width:34px;height:34px;justify-content:center}
+.btn-icon .ic{font-size:17px}
 
 #content{flex:1;overflow-y:auto;padding:20px}
 
@@ -143,16 +246,20 @@ nav{padding:12px 8px;flex:1;overflow-y:auto}
 .metric .m-label{font-size:11px;color:var(--text3);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px}
 .metric .m-val{font-size:26px;font-weight:700;color:var(--text);line-height:1}
 .metric .m-sub{font-size:11px;color:var(--text3);margin-top:4px}
-.metric.accent{border-color:var(--accent);background:var(--accent-dim)}
+.metric{transition:transform 0.2s,border-color 0.2s}
+.metric:hover{transform:translateY(-2px);border-color:var(--border2)}
+.metric.accent{border-color:var(--accent);
+  background:linear-gradient(145deg,var(--accent-dim),transparent)}
 .metric.accent .m-val{color:var(--accent-light)}
 
 /* ===== PROJECT CARDS ===== */
 .projects-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
 .project-card{
   background:var(--surface);border:1px solid var(--border);
-  border-radius:var(--radius);overflow:hidden;transition:border-color 0.2s;
+  border-radius:var(--radius);overflow:hidden;
+  transition:border-color 0.2s,transform 0.2s,box-shadow 0.2s;
 }
-.project-card:hover{border-color:var(--border2)}
+.project-card:hover{border-color:var(--border2);transform:translateY(-2px)}
 .card-header{padding:14px 16px;cursor:pointer;display:flex;gap:12px;align-items:flex-start}
 .card-color-strip{width:3px;border-radius:2px;flex-shrink:0;margin-top:3px;min-height:40px}
 .card-info{flex:1;min-width:0}
@@ -330,16 +437,20 @@ mark{background:rgba(200,145,42,0.3);color:var(--accent-light);border-radius:2px
 
 /* ===== MODALS ===== */
 .modal-overlay{
-  position:fixed;inset:0;background:rgba(0,0,0,0.6);
+  position:fixed;inset:0;background:var(--overlay);
+  backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
   align-items:center;justify-content:center;z-index:100;
   display:none;
 }
 .modal-overlay.open{display:flex}
 .modal{
   background:var(--surface);border:1px solid var(--border2);
-  border-radius:12px;padding:24px;width:100%;max-width:480px;
+  border-radius:18px;padding:24px;width:100%;max-width:480px;
   direction:rtl;max-height:90vh;overflow-y:auto;
+  box-shadow:var(--shadow),inset 0 1px 0 var(--glass-hi);
+  animation:modalIn 0.25s cubic-bezier(.2,.8,.2,1);
 }
+@keyframes modalIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
 .modal h2{font-size:16px;font-weight:600;color:var(--text);margin-bottom:18px}
 .field{margin-bottom:14px}
 .field label{display:block;font-size:12px;color:var(--text2);margin-bottom:5px}
@@ -435,6 +546,37 @@ mark{background:rgba(200,145,42,0.3);color:var(--accent-light);border-radius:2px
 }
 #graph-canvas{width:100%;height:340px;cursor:grab}
 #graph-canvas:active{cursor:grabbing}
+
+/* ===== ICON SIZING IN COMPONENTS ===== */
+.empty-state .empty-icon{font-size:46px;margin-bottom:14px;opacity:0.45;color:var(--accent)}
+.empty-state .empty-icon .ic{stroke-width:1.4}
+.search-icon .ic,.cap-btn .ic,.card-footer button .ic{font-size:1em}
+.vt-btn .ic{font-size:15px;vertical-align:-0.18em}
+.status-badge .ic,.kanban-col-title .ic,.filter-btn .ic{font-size:1.05em}
+.link-badge .ic{font-size:13px}
+.card-footer button .ic{font-size:13px}
+.theme-icon{display:flex;align-items:center;justify-content:center}
+.status-badge,.filter-btn,.cap-btn,.kanban-col-title,.sr-type{
+  display:inline-flex;align-items:center;gap:5px}
+.card-footer button{display:inline-flex;align-items:center;gap:5px}
+.card-chevron{display:inline-flex;align-items:center}
+.stage-check .ic{font-size:11px;stroke-width:2.4}
+.m-val,.kc-name{display:block}
+
+/* ===== LIGHT-MODE CONTRAST OVERRIDES ===== */
+:root[data-theme="light"] .s-idea{background:rgba(111,67,168,0.16);color:#6f43a8}
+:root[data-theme="light"] .s-wip{background:rgba(182,121,26,0.18);color:#9a6610}
+:root[data-theme="light"] .s-test{background:rgba(31,138,92,0.16);color:#1f8a5c}
+:root[data-theme="light"] .s-done{background:rgba(39,102,160,0.16);color:#1f6fb8}
+:root[data-theme="light"] .s-pause{background:rgba(90,90,100,0.14);color:#6a6a72}
+:root[data-theme="light"] .link-badge{background:rgba(39,102,160,0.13);color:#1f6fb8}
+:root[data-theme="light"] .link-badge:hover{background:rgba(39,102,160,0.22)}
+:root[data-theme="light"] .cap-link,:root[data-theme="light"] .qi-link{color:#1f6fb8}
+:root[data-theme="light"] mark{background:rgba(182,121,26,0.28);color:#7a4f0c}
+:root[data-theme="light"] .nav-badge{color:#fff}
+:root[data-theme="light"] .sidebar-footer div{color:rgba(40,40,50,0.45)!important}
+:root[data-theme="light"] .sidebar-footer div div{color:rgba(40,40,50,0.6)!important}
+:root[data-theme="light"] .sidebar-footer span{color:rgba(40,40,50,0.30)!important}
 </style>
 </head>
 <body>
@@ -442,7 +584,9 @@ mark{background:rgba(200,145,42,0.3);color:var(--accent-light);border-radius:2px
 <!-- SIDEBAR -->
 <div id="sidebar">
   <div class="logo">
-    <div class="logo-icon">💡</div>
+    <div class="logo-icon">
+      <svg class="ic" viewBox="0 0 24 24"><path fill="currentColor" opacity=".22" stroke="none" d="M12 3a6.5 6.5 0 0 0-4 11.6c.7.6 1 1.1 1 2.1v.3h6v-.3c0-1 .3-1.5 1-2.1A6.5 6.5 0 0 0 12 3z"/><path d="M12 3a6.5 6.5 0 0 0-4 11.6c.7.6 1 1.1 1 2.1v.3h6v-.3c0-1 .3-1.5 1-2.1A6.5 6.5 0 0 0 12 3z"/><path d="M9.5 20h5M10.5 22.5h3"/></svg>
+    </div>
     <div>
       <div class="logo-text">QList</div>
       <div class="logo-sub">לוח מוח | Dei Group Tech</div>
@@ -450,32 +594,32 @@ mark{background:rgba(200,145,42,0.3);color:var(--accent-light);border-radius:2px
   </div>
   <nav>
     <button class="nav-item active" data-view="dashboard" onclick="navigate('dashboard',this)">
-      <span class="nav-icon">🏠</span> לוח מוח
+      <span class="nav-icon"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="9" rx="1.6" fill="currentColor" opacity=".18" stroke="none"/><rect x="3" y="3" width="7.5" height="9" rx="1.6"/><rect x="13.5" y="3" width="7.5" height="5.5" rx="1.6"/><rect x="13.5" y="11.5" width="7.5" height="9.5" rx="1.6" fill="currentColor" opacity=".18" stroke="none"/><rect x="13.5" y="11.5" width="7.5" height="9.5" rx="1.6"/><rect x="3" y="15" width="7.5" height="6" rx="1.6"/></svg></span> לוח מוח
     </button>
     <button class="nav-item" data-view="projects" onclick="navigate('projects',this)">
-      <span class="nav-icon">📁</span> פרוייקטים
+      <span class="nav-icon"><svg class="ic" viewBox="0 0 24 24"><path fill="currentColor" opacity=".18" stroke="none" d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3l2 2.2H18.5A2.5 2.5 0 0 1 21 9.7v7.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3l2 2.2H18.5A2.5 2.5 0 0 1 21 9.7v7.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg></span> פרוייקטים
       <span class="nav-badge" id="badge-projects">0</span>
     </button>
     <button class="nav-item" data-view="capture" onclick="navigate('capture',this)">
-      <span class="nav-icon">⚡</span> לכידה מהירה
+      <span class="nav-icon"><svg class="ic" viewBox="0 0 24 24"><path fill="currentColor" opacity=".2" stroke="none" d="M13 2 4 13.5h6.2L9.5 22 20 9.5h-6.4z"/><path d="M13 2 4 13.5h6.2L9.5 22 20 9.5h-6.4z"/></svg></span> לכידה מהירה
       <span class="nav-badge" id="badge-captures">0</span>
     </button>
     <div class="nav-section">תצוגות</div>
     <button class="nav-item" data-view="kanban" onclick="navigate('kanban',this)">
-      <span class="nav-icon">🗂</span> לוח קנבן
+      <span class="nav-icon"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.5" fill="currentColor" opacity=".18" stroke="none"/><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="9.5" y="4" width="5" height="11" rx="1.5"/><rect x="16" y="4" width="5" height="14" rx="1.5" fill="currentColor" opacity=".18" stroke="none"/><rect x="16" y="4" width="5" height="14" rx="1.5"/></svg></span> לוח קנבן
     </button>
     <button class="nav-item" data-view="timeline" onclick="navigate('timeline',this)">
-      <span class="nav-icon">📅</span> ציר זמן
+      <span class="nav-icon"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5" fill="currentColor" opacity=".16" stroke="none"/><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 3v4M16 3v4"/></svg></span> ציר זמן
     </button>
     <button class="nav-item" data-view="connections" onclick="navigate('connections',this)">
-      <span class="nav-icon">🔗</span> גרף קשרים
+      <span class="nav-icon"><svg class="ic" viewBox="0 0 24 24"><path d="M8.2 10.8 15.8 7.2M8.2 13.2 15.8 16.8"/><circle cx="6" cy="12" r="2.6" fill="currentColor" opacity=".2"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="18" cy="18" r="2.6"/></svg></span> גרף קשרים
     </button>
     <div class="nav-section">נוסף</div>
     <button class="nav-item" data-view="archive" onclick="navigate('archive',this)">
-      <span class="nav-icon">📦</span> ארכיון
+      <span class="nav-icon"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4.5" rx="1.3" fill="currentColor" opacity=".2" stroke="none"/><rect x="3" y="4" width="18" height="4.5" rx="1.3"/><path d="M5 8.5v10a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-10M10 12.5h4"/></svg></span> ארכיון
     </button>
     <button class="nav-item" data-view="settings" onclick="navigate('settings',this)">
-      <span class="nav-icon">⚙️</span> הגדרות
+      <span class="nav-icon"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="currentColor" opacity=".2"/><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span> הגדרות
     </button>
   </nav>
   <div class="tag-cloud" id="tag-cloud" style="display:none">
@@ -496,12 +640,13 @@ mark{background:rgba(200,145,42,0.3);color:var(--accent-light);border-radius:2px
   <div id="topbar">
     <div class="view-title" id="view-title">לוח ראשי</div>
     <div class="search-wrap">
-      <span class="search-icon">🔍</span>
+      <span class="search-icon"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg></span>
       <input type="text" placeholder="חיפוש בכל הפרוייקטים והרעיונות..." id="search-input" oninput="handleSearch(this.value)">
     </div>
     <div class="topbar-actions">
-      <button class="btn btn-primary" onclick="openProjectModal()">+ פרוייקט חדש</button>
-      <button class="btn btn-sm" onclick="exportData()">📤 ייצוא</button>
+      <button class="btn btn-icon btn-sm" id="theme-toggle" onclick="toggleTheme()" title="החלפת מצב תצוגה" aria-label="theme"></button>
+      <button class="btn btn-primary" onclick="openProjectModal()"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> פרוייקט חדש</button>
+      <button class="btn btn-sm" onclick="exportData()"><svg class="ic" viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg> ייצוא</button>
     </div>
   </div>
   <div id="content"></div>
@@ -522,11 +667,11 @@ mark{background:rgba(200,145,42,0.3);color:var(--accent-light);border-radius:2px
     <div class="field">
       <label>סטטוס</label>
       <select id="f-status">
-        <option value="idea">💡 רעיון — בשלב הרעיון</option>
-        <option value="wip">⚙️ בעבודה — בפיתוח פעיל</option>
-        <option value="test">🔬 בבדיקה — בשלב הבדיקות</option>
-        <option value="pause">⏸ מושהה — נדחה לעת עתה</option>
-        <option value="done">✅ הושלם — הגיע לידי ביטוי</option>
+        <option value="idea">רעיון — בשלב הרעיון</option>
+        <option value="wip">בעבודה — בפיתוח פעיל</option>
+        <option value="test">בבדיקה — בשלב הבדיקות</option>
+        <option value="pause">מושהה — נדחה לעת עתה</option>
+        <option value="done">הושלם — הגיע לידי ביטוי</option>
       </select>
     </div>
     <div class="field">
@@ -552,6 +697,56 @@ mark{background:rgba(200,145,42,0.3);color:var(--accent-light);border-radius:2px
 <div id="toast"></div>
 
 <script>
+// ===== ICON LIBRARY (inline SVG, theme-aware via currentColor) =====
+const ICONS = {
+  bulb:'<path fill="currentColor" opacity=".2" stroke="none" d="M12 3a6.5 6.5 0 0 0-4 11.6c.7.6 1 1.1 1 2.1v.3h6v-.3c0-1 .3-1.5 1-2.1A6.5 6.5 0 0 0 12 3z"/><path d="M12 3a6.5 6.5 0 0 0-4 11.6c.7.6 1 1.1 1 2.1v.3h6v-.3c0-1 .3-1.5 1-2.1A6.5 6.5 0 0 0 12 3z"/><path d="M9.5 20h5M10.5 22.5h3"/>',
+  wrench:'<path fill="currentColor" opacity=".18" stroke="none" d="M14.7 6.3a4 4 0 0 0-5.2 5.2L3.5 17.5 6.5 20.5l6-6a4 4 0 0 0 5.2-5.2l-2.4 2.4-2-.5-.5-2z"/><path d="M14.7 6.3a4 4 0 0 0-5.2 5.2L3.5 17.5 6.5 20.5l6-6a4 4 0 0 0 5.2-5.2l-2.4 2.4-2-.5-.5-2z"/>',
+  flask:'<path fill="currentColor" opacity=".16" stroke="none" d="M9.5 3v6L5.2 17.5A2 2 0 0 0 7 20.5h10a2 2 0 0 0 1.8-3L14.5 9V3z"/><path d="M9 3h6M9.5 3v6L5.2 17.5A2 2 0 0 0 7 20.5h10a2 2 0 0 0 1.8-3L14.5 9V3M7.5 14h9"/>',
+  pause:'<rect x="6.5" y="5" width="3.6" height="14" rx="1.2" fill="currentColor" opacity=".25"/><rect x="6.5" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2" fill="currentColor" opacity=".25"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2"/>',
+  check_circle:'<circle cx="12" cy="12" r="9" fill="currentColor" opacity=".16"/><circle cx="12" cy="12" r="9"/><path d="M8 12.3 11 15.3 16.2 9"/>',
+  check:'<path d="M5 12.5 10 17.5 19 6.5"/>',
+  edit:'<path fill="currentColor" opacity=".16" stroke="none" d="M4 20h4l10.5-10.5a2 2 0 0 0-2.8-2.8L5 17.2z"/><path d="M4 20h4l10.5-10.5a2 2 0 0 0-2.8-2.8L5 17.2z"/><path d="M13.8 6.7 17.3 10.2"/>',
+  refresh:'<path d="M4 11a7.5 7.5 0 0 1 12.8-4.2L20 9.5M20 4v5.5h-5.5"/><path d="M20 13a7.5 7.5 0 0 1-12.8 4.2L4 14.5M4 20v-5.5h5.5"/>',
+  archive:'<rect x="3" y="4" width="18" height="4.5" rx="1.3" fill="currentColor" opacity=".18" stroke="none"/><rect x="3" y="4" width="18" height="4.5" rx="1.3"/><path d="M5 8.5v10a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-10M10 12.5h4"/>',
+  restore:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+  trash:'<path fill="currentColor" opacity=".13" stroke="none" d="M6.5 7l1 12.2A1.8 1.8 0 0 0 9.3 21h5.4a1.8 1.8 0 0 0 1.8-1.8L17.5 7z"/><path d="M4 7h16M9.5 7V5.2A1.2 1.2 0 0 1 10.7 4h2.6a1.2 1.2 0 0 1 1.2 1.2V7M6.5 7l1 12.2A1.8 1.8 0 0 0 9.3 21h5.4a1.8 1.8 0 0 0 1.8-1.8L17.5 7M10 11v6M14 11v6"/>',
+  bolt:'<path fill="currentColor" opacity=".2" stroke="none" d="M13 2 4 13.5h6.2L9.5 22 20 9.5h-6.4z"/><path d="M13 2 4 13.5h6.2L9.5 22 20 9.5h-6.4z"/>',
+  link:'<path d="M9.5 14.5 14.5 9.5"/><path d="M11 7.5l1.2-1.2a3.6 3.6 0 0 1 5.1 5.1l-1.2 1.2"/><path d="M13 16.5l-1.2 1.2a3.6 3.6 0 0 1-5.1-5.1l1.2-1.2"/>',
+  arrow:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  calendar:'<rect x="3" y="5" width="18" height="16" rx="2.5" fill="currentColor" opacity=".16" stroke="none"/><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 3v4M16 3v4"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>',
+  folder:'<path fill="currentColor" opacity=".18" stroke="none" d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3l2 2.2H18.5A2.5 2.5 0 0 1 21 9.7v7.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3l2 2.2H18.5A2.5 2.5 0 0 1 21 9.7v7.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/>',
+  grid:'<rect x="3" y="3" width="8" height="8" rx="1.6"/><rect x="13" y="3" width="8" height="8" rx="1.6"/><rect x="3" y="13" width="8" height="8" rx="1.6"/><rect x="13" y="13" width="8" height="8" rx="1.6"/>',
+  list:'<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
+  chevron:'<path d="M6 9.5 12 15.5 18 9.5"/>',
+  pin:'<path fill="currentColor" opacity=".16" stroke="none" d="M9 4h6l-1 6 3 3v2H7v-2l3-3-1-6z"/><path d="M9 4h6l-1 6 3 3v2H7v-2l3-3-1-6zM12 17v4"/>',
+  importI:'<path d="M12 3v12M8 11l4 4 4-4"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/>',
+  exportI:'<path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',
+  sun:'<circle cx="12" cy="12" r="4" fill="currentColor" opacity=".25"/><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M4.4 4.4 6 6M18 18l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.4 19.6 6 18M18 6l1.6-1.6"/>',
+  moon:'<path fill="currentColor" opacity=".2" stroke="none" d="M20.5 13.2A8.4 8.4 0 1 1 10.8 3.5a6.6 6.6 0 0 0 9.7 9.7z"/><path d="M20.5 13.2A8.4 8.4 0 1 1 10.8 3.5a6.6 6.6 0 0 0 9.7 9.7z"/>'
+};
+function ic(name){return `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]||''}</svg>`;}
+const STATUS_ICON = {idea:'bulb',wip:'wrench',test:'flask',pause:'pause',done:'check_circle'};
+
+// ===== THEME =====
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  try{localStorage.setItem('qlist-theme',t);}catch(e){}
+  const btn=document.getElementById('theme-toggle');
+  if(btn) btn.innerHTML=`<span class="theme-icon">${t==='light'?ic('moon'):ic('sun')}</span>`;
+  if(typeof currentView!=='undefined' && currentView==='connections') setTimeout(drawGraph,40);
+}
+function toggleTheme(){
+  const cur=document.documentElement.getAttribute('data-theme')||'dark';
+  applyTheme(cur==='dark'?'light':'dark');
+}
+function initTheme(){
+  let t='dark';
+  try{t=localStorage.getItem('qlist-theme')||'dark';}catch(e){}
+  applyTheme(t);
+}
+
 // ===== STATE =====
 const STORAGE_KEY = 'inventor-app-v2';
 let state = {
@@ -798,8 +993,8 @@ function renderProjects(archived=false) {
         <button class="filter-btn ${activeFilter===f?'active':''}" onclick="setFilter('${f}')">${filterLabel(f)}</button>
       `).join('')}
       <div class="view-toggle" style="margin-right:auto">
-        <button class="vt-btn ${projectsViewMode==='grid'?'active':''}" onclick="setViewMode('grid')">⊞</button>
-        <button class="vt-btn ${projectsViewMode==='list'?'active':''}" onclick="setViewMode('list')">☰</button>
+        <button class="vt-btn ${projectsViewMode==='grid'?'active':''}" onclick="setViewMode('grid')" title="תצוגת רשת">${ic('grid')}</button>
+        <button class="vt-btn ${projectsViewMode==='list'?'active':''}" onclick="setViewMode('list')" title="תצוגת רשימה">${ic('list')}</button>
       </div>
     </div>
     <div id="projects-container"></div>
@@ -810,7 +1005,7 @@ function renderProjects(archived=false) {
 function renderProjectCards(projects) {
   const cont = document.getElementById('projects-container');
   if(!projects.length) {
-    cont.innerHTML = `<div class="empty-state"><div class="empty-icon">💡</div><p>אין פרוייקטים כאן עדיין</p><button class="btn btn-primary" onclick="openProjectModal()">+ פרוייקט חדש</button></div>`;
+    cont.innerHTML = `<div class="empty-state"><div class="empty-icon">${ic('bulb')}</div><p>אין פרוייקטים כאן עדיין</p><button class="btn btn-primary" onclick="openProjectModal()">${ic('plus')} פרוייקט חדש</button></div>`;
     return;
   }
   const cls = projectsViewMode==='grid' ? 'projects-grid' : '';
@@ -833,7 +1028,7 @@ function projectCard(p) {
             ${p.tags.map(t=>`<span class="tag-badge">${esc(t)}</span>`).join('')}
           </div>
         </div>
-        <span class="card-chevron ${isOpen?'open':''}">▾</span>
+        <span class="card-chevron ${isOpen?'open':''}">${ic('chevron')}</span>
       </div>
       ${p.stages.length?`
       <div class="progress-row">
@@ -849,7 +1044,7 @@ function projectCard(p) {
         </div>
         ${p.stages.map(s=>`
           <div class="stage-item">
-            <div class="stage-check ${s.done?'done':''}" onclick="toggleStage('${p.id}','${s.id}')">${s.done?'✓':''}</div>
+            <div class="stage-check ${s.done?'done':''}" onclick="toggleStage('${p.id}','${s.id}')">${s.done?ic('check'):''}</div>
             <span class="stage-name ${s.done?'done':''}">${esc(s.name)}</span>
             ${s.date?`<span class="stage-date">${esc(s.date)}</span>`:''}
             <button onclick="removeStage('${p.id}','${s.id}')" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:14px;padding:0 4px">×</button>
@@ -862,17 +1057,17 @@ function projectCard(p) {
         ${linkedProjects.length?`
         <div class="links-area">
           <div class="links-title">קשור לפרוייקטים</div>
-          ${linkedProjects.map(lp=>`<span class="link-badge" onclick="focusProject('${lp.id}')">🔗 ${esc(lp.name)}</span>`).join('')}
+          ${linkedProjects.map(lp=>`<span class="link-badge" onclick="focusProject('${lp.id}')">${ic('link')} ${esc(lp.name)}</span>`).join('')}
         </div>`:''}
         <div class="notes-area">
           <textarea placeholder="הערות, מחשבות, קישורים..." oninput="saveNotes('${p.id}',this.value)">${esc(p.notes)}</textarea>
         </div>
         <div class="card-footer">
-          <button onclick="openProjectModal('${p.id}')">✏️ ערוך</button>
-          ${p.status!=='done'?`<button onclick="cycleStatus('${p.id}')">🔄 שנה סטטוס</button>`:''}
-          ${!p.archived?`<button onclick="archiveProject('${p.id}')">📦 ארכיון</button>`:`<button onclick="unarchiveProject('${p.id}')">↩️ שחזר</button>`}
-          <button onclick="captureForProject('${p.id}')">⚡ רעיון לפרוייקט</button>
-          <button class="danger" onclick="deleteProject('${p.id}')">🗑 מחק</button>
+          <button onclick="openProjectModal('${p.id}')">${ic('edit')} ערוך</button>
+          ${p.status!=='done'?`<button onclick="cycleStatus('${p.id}')">${ic('refresh')} שנה סטטוס</button>`:''}
+          ${!p.archived?`<button onclick="archiveProject('${p.id}')">${ic('archive')} ארכיון</button>`:`<button onclick="unarchiveProject('${p.id}')">${ic('restore')} שחזר</button>`}
+          <button onclick="captureForProject('${p.id}')">${ic('bolt')} רעיון לפרוייקט</button>
+          <button class="danger" onclick="deleteProject('${p.id}')">${ic('trash')} מחק</button>
         </div>
       </div>
     </div>
@@ -894,18 +1089,18 @@ function focusProject(id) {
 // ===== KANBAN =====
 function renderKanban() {
   const statuses = [
-    {key:'idea',label:'💡 רעיון',color:'#7c4daa'},
-    {key:'wip',label:'⚙️ בעבודה',color:'#c8912a'},
-    {key:'test',label:'🔬 בבדיקה',color:'#2a9e6e'},
-    {key:'pause',label:'⏸ מושהה',color:'#555'},
-    {key:'done',label:'✅ הושלם',color:'#2a6ea8'},
+    {key:'idea',label:'רעיון',color:'#8a5bbe'},
+    {key:'wip',label:'בעבודה',color:'#d49a2e'},
+    {key:'test',label:'בבדיקה',color:'#2fae79'},
+    {key:'pause',label:'מושהה',color:'#7a7a82'},
+    {key:'done',label:'הושלם',color:'#2f7cba'},
   ];
   const active = state.projects.filter(p=>!p.archived);
   const c = document.getElementById('content');
   c.innerHTML = `<div class="kanban">${statuses.map(st=>{
     const cols = active.filter(p=>p.status===st.key);
     return `<div class="kanban-col">
-      <div class="kanban-col-title" style="color:${st.color}">${st.label} <span class="k-count">${cols.length}</span></div>
+      <div class="kanban-col-title" style="color:${st.color}">${ic(STATUS_ICON[st.key])} ${st.label} <span class="k-count">${cols.length}</span></div>
       ${cols.map(p=>`
         <div class="kanban-card" onclick="focusProject('${p.id}')">
           <div class="kc-name">${esc(p.name)}</div>
@@ -913,7 +1108,7 @@ function renderKanban() {
           ${p.stages.length?`<div class="kc-prog"><div class="kc-prog-fill" style="width:${pct(p)}%;background:${st.color}"></div></div>`:''}
         </div>
       `).join('')}
-      <button class="btn btn-sm" style="width:100%;justify-content:center;margin-top:8px" onclick="openProjectModalWithStatus('${st.key}')">+ הוסף</button>
+      <button class="btn btn-sm" style="width:100%;justify-content:center;margin-top:8px" onclick="openProjectModalWithStatus('${st.key}')">${ic('plus')} הוסף</button>
     </div>`;
   }).join('')}</div>`;
 }
@@ -930,7 +1125,7 @@ function renderCapture() {
           <option value="">— לא קשור לפרוייקט —</option>
           ${state.projects.filter(p=>!p.archived).map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}
         </select>
-        <button class="btn btn-primary" onclick="addCapture()">⚡ לכוד (Enter)</button>
+        <button class="btn btn-primary" onclick="addCapture()">${ic('bolt')} לכוד (Ctrl+Enter)</button>
       </div>
     </div>
     <div style="font-size:12px;color:var(--text3);margin-bottom:10px">${sorted.length} רעיונות שמורים</div>
@@ -956,8 +1151,8 @@ function captureItem(c) {
         </div>
       </div>
       <div class="cap-actions">
-        <button class="cap-btn" onclick="convertToProject('${c.id}')">→ פרוייקט</button>
-        <button class="cap-btn danger" onclick="deleteCapture('${c.id}')">×</button>
+        <button class="cap-btn" onclick="convertToProject('${c.id}')">${ic('arrow')} פרוייקט</button>
+        <button class="cap-btn danger" onclick="deleteCapture('${c.id}')">${ic('trash')}</button>
       </div>
     </div>
   `;
@@ -1033,7 +1228,7 @@ function renderTimeline() {
         </div>
       `).join('')}
     </div>
-  `).join('') : '<div class="empty-state"><div class="empty-icon">📅</div><p>אין פעילות עדיין</p></div>';
+  `).join('') : `<div class="empty-state"><div class="empty-icon">${ic('calendar')}</div><p>אין פעילות עדיין</p></div>`;
 }
 
 // ===== CONNECTIONS GRAPH =====
@@ -1054,8 +1249,12 @@ function drawGraph() {
   canvas.width = parent.clientWidth - 40;
   canvas.height = 340;
   const ctx = canvas.getContext('2d');
+  const isLight = document.documentElement.getAttribute('data-theme')==='light';
+  const labelColor = isLight ? '#2a2620' : '#ece6d9';
+  const tagColor = isLight ? 'rgba(150,100,20,0.75)' : 'rgba(241,191,87,0.7)';
+  const edgeColor = isLight ? 'rgba(150,100,20,0.30)' : 'rgba(212,154,46,0.28)';
   const projects = state.projects.filter(p=>!p.archived);
-  if(!projects.length){ctx.fillStyle='#888';ctx.font='14px sans-serif';ctx.fillText('אין פרוייקטים',canvas.width/2-40,canvas.height/2);return;}
+  if(!projects.length){ctx.fillStyle=labelColor;ctx.font='14px sans-serif';ctx.textAlign='center';ctx.fillText('אין פרוייקטים',canvas.width/2,canvas.height/2);return;}
 
   const nodes = projects.map((p,i)=>{
     const angle = (i/projects.length)*Math.PI*2 - Math.PI/2;
@@ -1067,7 +1266,7 @@ function drawGraph() {
     };
   });
 
-  const statusColors = {idea:'#7c4daa',wip:'#c8912a',test:'#2a9e6e',done:'#2a6ea8',pause:'#555'};
+  const statusColors = {idea:'#8a5bbe',wip:'#d49a2e',test:'#2fae79',done:'#2f7cba',pause:'#7a7a82'};
 
   // draw edges for shared tags
   ctx.lineWidth = 1;
@@ -1075,13 +1274,13 @@ function drawGraph() {
     for(let j=i+1;j<nodes.length;j++){
       const shared = nodes[i].tags.filter(t=>nodes[j].tags.includes(t));
       if(shared.length>0){
-        ctx.strokeStyle = 'rgba(200,145,42,0.25)';
+        ctx.strokeStyle = edgeColor;
         ctx.beginPath();
         ctx.moveTo(nodes[i].x,nodes[i].y);
         ctx.lineTo(nodes[j].x,nodes[j].y);
         ctx.stroke();
         const mx=(nodes[i].x+nodes[j].x)/2, my=(nodes[i].y+nodes[j].y)/2;
-        ctx.fillStyle='rgba(200,145,42,0.6)';
+        ctx.fillStyle=tagColor;
         ctx.font='9px sans-serif';
         ctx.textAlign='center';
         ctx.fillText(shared.join(', '),mx,my-4);
@@ -1110,7 +1309,7 @@ function drawGraph() {
     ctx.strokeStyle=col;
     ctx.lineWidth=2;
     ctx.stroke();
-    ctx.fillStyle='#e8e6dd';
+    ctx.fillStyle=labelColor;
     ctx.font='bold 11px sans-serif';
     ctx.textAlign='center';
     const maxLen=14;
@@ -1124,7 +1323,7 @@ function renderArchive() {
   const archived = state.projects.filter(p=>p.archived);
   const c = document.getElementById('content');
   if(!archived.length){
-    c.innerHTML='<div class="empty-state"><div class="empty-icon">📦</div><p>הארכיון ריק</p></div>';
+    c.innerHTML=`<div class="empty-state"><div class="empty-icon">${ic('archive')}</div><p>הארכיון ריק</p></div>`;
     return;
   }
   c.innerHTML=`<div class="projects-grid">${archived.map(p=>projectCard(p)).join('')}</div>`;
@@ -1152,10 +1351,10 @@ function handleSearch(q) {
       <div class="search-result" onclick="${r.type==='project'?`focusProject('${r.id}')`:`navigate('capture')`}">
         <div class="sr-name">${hi(esc(r.name))}</div>
         <div class="sr-snippet">${hi(esc(r.snippet||''))}</div>
-        <div class="sr-type">${r.type==='project'?'📁 פרוייקט':'⚡ רעיון שנלכד'}</div>
+        <div class="sr-type">${r.type==='project'?ic('folder')+' פרוייקט':ic('bolt')+' רעיון שנלכד'}</div>
       </div>
     `).join('')}
-  ` : `<div class="empty-state"><div class="empty-icon">🔍</div><p>אין תוצאות עבור "${esc(q)}"</p></div>`;
+  ` : `<div class="empty-state"><div class="empty-icon">${ic('search')}</div><p>אין תוצאות עבור "${esc(q)}"</p></div>`;
 }
 
 // ===== SETTINGS =====
@@ -1166,15 +1365,15 @@ function renderSettings() {
         <div class="panel-title">נתונים ויצוא</div>
         <div class="setting-row">
           <div><div class="setting-label">ייצוא נתונים (JSON)</div><div class="setting-desc">שמור גיבוי מלא של כל הפרוייקטים והרעיונות</div></div>
-          <button class="btn" onclick="exportData()">📤 ייצוא</button>
+          <button class="btn" onclick="exportData()">${ic('exportI')} ייצוא</button>
         </div>
         <div class="setting-row">
           <div><div class="setting-label">ייבוא נתונים</div><div class="setting-desc">טען גיבוי קודם (יחליף נתונים קיימים)</div></div>
-          <label class="btn" style="cursor:pointer">📥 ייבוא<input type="file" accept=".json" onchange="importData(event)" style="display:none"></label>
+          <label class="btn" style="cursor:pointer">${ic('importI')} ייבוא<input type="file" accept=".json" onchange="importData(event)" style="display:none"></label>
         </div>
         <div class="setting-row">
           <div><div class="setting-label">אפס נתונים</div><div class="setting-desc">מחק הכל והתחל מחדש</div></div>
-          <button class="btn" onclick="resetData()" style="color:#ff6b6b;border-color:rgba(255,107,107,0.3)">🗑 איפוס</button>
+          <button class="btn danger-btn" onclick="resetData()" style="color:var(--red);border-color:var(--red-dim)">${ic('trash')} איפוס</button>
         </div>
       </div>
       <div class="panel">
@@ -1187,7 +1386,7 @@ function renderSettings() {
         </div>
         <div class="setting-row">
           <div>
-            <div class="setting-label">📌 טיפ להתקנה כ-Desktop App</div>
+            <div class="setting-label" style="display:flex;align-items:center;gap:6px">${ic('pin')} טיפ להתקנה כ-Desktop App</div>
             <div class="setting-desc" style="line-height:1.6">
               ב-Chrome: לחץ על הכוכב בשורת הכתובת → "התקן אפליקציה"<br>
               ב-Edge: ··· → Apps → Install this site as an app<br>
@@ -1383,7 +1582,8 @@ function setFilter(f) { activeFilter=f; renderView(); }
 function setViewMode(m) { projectsViewMode=m; renderView(); }
 
 function filterLabel(f) {
-  return {all:'הכל',idea:'💡 רעיונות',wip:'⚙️ בעבודה',test:'🔬 בדיקה',pause:'⏸ מושהה',done:'✅ הושלמו'}[f]||f;
+  const t = {all:'הכל',idea:'רעיונות',wip:'בעבודה',test:'בדיקה',pause:'מושהה',done:'הושלמו'}[f]||f;
+  return f==='all' ? t : `${ic(STATUS_ICON[f])} ${t}`;
 }
 
 // ===== EXPORT / IMPORT =====
@@ -1424,7 +1624,8 @@ function pct(p) {
 }
 
 function statusLabel(s) {
-  return {idea:'💡 רעיון',wip:'⚙️ בעבודה',test:'🔬 בבדיקה',done:'✅ הושלם',pause:'⏸ מושהה'}[s]||s;
+  const t = {idea:'רעיון',wip:'בעבודה',test:'בבדיקה',done:'הושלם',pause:'מושהה'}[s]||s;
+  return `${ic(STATUS_ICON[s]||'bulb')} ${t}`;
 }
 
 function formatDate(ts) {
@@ -1459,6 +1660,7 @@ document.addEventListener('keydown', e=>{
 });
 
 // ===== INIT =====
+initTheme();
 loadState();
 renderView();
 updateBadges();
